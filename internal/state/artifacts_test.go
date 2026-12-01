@@ -104,3 +104,26 @@ func TestARepublishKeepsThePublisher(t *testing.T) {
 		t.Fatalf("the republish's own file, session and time not kept: %+v", got)
 	}
 }
+
+// An update of an artifact is recorded only if its publisher is on record,
+// checked under the same lock as the write.
+func TestAnUpdateIsRecordedOnlyForAKnownArtifact(t *testing.T) {
+	isolate(t)
+	at := time.Date(2026, 12, 1, 18, 0, 0, 0, time.UTC)
+	if err := RecordArtifactUpdate(Artifact{ID: "new", Account: "b", Seat: "ub@o", At: at}); err != nil {
+		t.Fatal(err)
+	}
+	if got, ok, _ := ArtifactOwner("new"); ok {
+		t.Fatalf("an update of an unknown artifact recorded %+v", got)
+	}
+	if err := RecordArtifact(Artifact{ID: "abc", Account: "a", Seat: "ua@o", At: at}); err != nil {
+		t.Fatal(err)
+	}
+	if err := RecordArtifactUpdate(Artifact{ID: "abc", Path: "/w/b.html", Session: "s2", Account: "b", Seat: "ub@o",
+		At: at.Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	if got, _, _ := ArtifactOwner("abc"); got.Account != "a" || got.Session != "s2" {
+		t.Fatalf("after the update: %+v", got)
+	}
+}

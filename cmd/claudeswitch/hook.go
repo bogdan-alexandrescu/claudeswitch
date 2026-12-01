@@ -376,14 +376,6 @@ func hookPost(in hookCall, cfgPath string) {
 	if id == "" {
 		return
 	}
-	// A publish that names a url updates an artifact that exists already, as
-	// its publisher or as an account given edit access: unless the publisher
-	// is on record, who it is is not known, so nothing is recorded.
-	if state.ArtifactID(ai.URL) != "" {
-		if _, known, _ := state.ArtifactOwner(id); !known {
-			return
-		}
-	}
 	cfg, err := config.Load(cfgPath)
 	if err != nil && cfg == nil {
 		return
@@ -408,6 +400,14 @@ func hookPost(in hookCall, cfgPath string) {
 	if path == "" {
 		path = res.Path
 	}
-	_ = state.RecordArtifact(state.Artifact{ID: id, URL: url, Path: path, Session: in.Session,
-		Account: ps.Active, Seat: cfg.SeatOf(ps.Active), At: now})
+	rec := state.Artifact{ID: id, URL: url, Path: path, Session: in.Session,
+		Account: ps.Active, Seat: cfg.SeatOf(ps.Active), At: now}
+	// A publish that names a url updates an artifact that exists already, as
+	// its publisher or as an account given edit access: unless the publisher
+	// is on record, who it is is not known, so nothing is recorded.
+	if state.ArtifactID(ai.URL) != "" {
+		_ = state.RecordArtifactUpdate(rec)
+		return
+	}
+	_ = state.RecordArtifact(rec)
 }
