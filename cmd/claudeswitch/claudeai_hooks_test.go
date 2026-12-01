@@ -595,3 +595,15 @@ func TestAWritersRepublishLeavesTheArtifactThePublishers(t *testing.T) {
 		t.Fatalf("the delete names the wrong publisher: %s", why)
 	}
 }
+
+// A publish that names a url updates an artifact that already exists, so the
+// live account need not be its publisher: one the plugin never recorded is
+// not recorded then, under whoever is live.
+func TestAPublishToAnUnrecordedArtifactRecordsNoPublisher(t *testing.T) {
+	cfg, _ := hookWorld(t, time.Minute, 40)
+	runHookT(t, cfg, "post", postPublish(`{"url":"https://claude.ai/code/artifact/xyz","file_path":"/w/page.html"}`,
+		`{"artifact_id":"xyz","url":"https://claude.ai/code/artifact/xyz","path":"/w/page.html"}`))
+	if got, ok, _ := state.ArtifactOwner("xyz"); ok {
+		t.Fatalf("recorded %+v as its publisher", got)
+	}
+}

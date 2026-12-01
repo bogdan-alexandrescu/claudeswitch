@@ -376,6 +376,14 @@ func hookPost(in hookCall, cfgPath string) {
 	if id == "" {
 		return
 	}
+	// A publish that names a url updates an artifact that exists already, as
+	// its publisher or as an account given edit access: unless the publisher
+	// is on record, who it is is not known, so nothing is recorded.
+	if state.ArtifactID(ai.URL) != "" {
+		if _, known, _ := state.ArtifactOwner(id); !known {
+			return
+		}
+	}
 	cfg, err := config.Load(cfgPath)
 	if err != nil && cfg == nil {
 		return
