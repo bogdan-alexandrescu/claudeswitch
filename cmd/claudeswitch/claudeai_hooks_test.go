@@ -578,3 +578,20 @@ func TestThePreHookSaysNothingWhenTheAccountsShareABrowser(t *testing.T) {
 		t.Fatalf("a shared browser was reported moved: %q", out)
 	}
 }
+
+// A writer's republish of a's artifact goes on while b is live; the record
+// still names a, so a later delete from b is refused as a's, and a's own
+// calls stay a's.
+func TestAWritersRepublishLeavesTheArtifactThePublishers(t *testing.T) {
+	cfg, _ := hookWorld(t, time.Minute, 40)
+	record(t, state.Artifact{ID: "abc", Account: "a", Seat: "ua@oa", At: hookClock.Add(-time.Hour)})
+	runHookT(t, cfg, "post", postPublish(`{"url":"https://claude.ai/code/artifact/abc","file_path":"/w/page.html"}`,
+		`{"artifact_id":"abc","url":"https://claude.ai/code/artifact/abc","path":"/w/page.html"}`))
+	if got, ok, _ := state.ArtifactOwner("abc"); !ok || got.Account != "a" {
+		t.Fatalf("after b's republish the owner is %+v %v, want a", got, ok)
+	}
+	out, _, _ := runHookT(t, cfg, "pre", preCall("Artifact", `{"action":"delete","url":"https://claude.ai/code/artifact/abc"}`))
+	if why := denial(t, out); !strings.Contains(why, "while a was live") {
+		t.Fatalf("the delete names the wrong publisher: %s", why)
+	}
+}

@@ -91,6 +91,11 @@ func RecordArtifact(a Artifact) error {
 	if err != nil {
 		all = nil // an unreadable book is started again rather than blocking every publish
 	}
+	// An artifact's publisher never changes: a republish by an account given
+	// edit access updates the file, session and time, not whose it is.
+	if i := slices.IndexFunc(all, func(x Artifact) bool { return x.ID == a.ID }); i >= 0 {
+		a.Account, a.Seat = all[i].Account, all[i].Seat
+	}
 	all = slices.DeleteFunc(all, func(x Artifact) bool { return x.ID == a.ID })
 	all = append([]Artifact{a}, all...)
 	slices.SortStableFunc(all, func(x, y Artifact) int { return y.At.Compare(x.At) })
