@@ -209,15 +209,37 @@ func denial(t *testing.T, out string) string {
 	return r.Hook.Reason
 }
 
-// G: a call on a's artifact while b is live is refused, with whose it is
-// and `cs use a`, which has room.
-func TestThePreHookRefusesACallOnAnotherAccountsArtifact(t *testing.T) {
+// guardNote is the context a pre hook adds to a call it lets go on.
+func guardNote(t *testing.T, out string) string {
+	t.Helper()
+	var r struct {
+		Hook struct {
+			Event    string `json:"hookEventName"`
+			Decision string `json:"permissionDecision"`
+			Context  string `json:"additionalContext"`
+		} `json:"hookSpecificOutput"`
+	}
+	if err := json.Unmarshal([]byte(out), &r); err != nil || r.Hook.Event != "PreToolUse" ||
+		r.Hook.Decision != "" || r.Hook.Context == "" {
+		t.Fatalf("not a note on a call that goes on: %q (%v)", out, err)
+	}
+	return r.Hook.Context
+}
+
+// G, as corrected 2026-12-01: claude.ai lets an account an artifact was
+// shared with read it, and one given edit access publish to it, and the plugin
+// cannot see who it was shared with. So a call on a's artifact while b is
+// live goes on, to be answered by claude.ai, and Claude is told whose it is
+// and the way back if claude.ai refuses. A share link (?sk=) is the same
+// artifact.
+func TestThePreHookLetsACallOnAnotherAccountsArtifactGoOn(t *testing.T) {
 	cfg, _ := hookWorld(t, time.Minute, 40)
 	record(t, state.Artifact{ID: "abc", URL: "https://claude.ai/code/artifact/abc", Account: "a", Seat: "ua@oa", At: hookClock})
 	for _, call := range []string{
 		preCall("Artifact", `{"url":"https://claude.ai/code/artifact/abc","file_path":"/w/page.html"}`),
 		preCall("Artifact", `{"action":"read","url":"https://claude.ai/code/artifact/abc"}`),
-		preCall("Artifact", `{"action":"delete","url":"https://claude.ai/code/artifact/abc"}`),
+		preCall("Artifact", `{"action":"read","url":"https://claude.ai/artifact/abc?sk=k3y"}`),
+		preCall("Artifact", `{"action":"pin","url":"https://claude.ai/code/artifact/abc"}`),
 		preCall("ArtifactComments", `{"url":"https://claude.ai/code/artifact/abc"}`),
 		preCall("ArtifactData", `{"url":"https://claude.ai/code/artifact/abc","collection":"c"}`),
 	} {
@@ -225,12 +247,32 @@ func TestThePreHookRefusesACallOnAnotherAccountsArtifact(t *testing.T) {
 		if code != 0 {
 			t.Fatalf("code %d", code)
 		}
-		why := denial(t, out)
-		for _, want := range []string{"belongs to a", "now uses b", "cs use a", "publish"} {
-			if !strings.Contains(why, want) {
-				t.Errorf("%s: reason lacks %q: %s", call, want, why)
+		note := guardNote(t, out)
+		for _, want := range []string{"published while a was live", "now uses b", "shared", "cs use a", "publish"} {
+			if !strings.Contains(note, want) {
+				t.Errorf("%s: note lacks %q: %s", call, want, note)
 			}
 		}
+		if strings.Contains(note, "only the account that published an artifact read") {
+			t.Errorf("%s: note says only the publisher can read it: %s", call, note)
+		}
+	}
+}
+
+// Deleting is the publisher's alone, so a delete of a's artifact while b is
+// live is still refused, with `cs use a`.
+func TestThePreHookRefusesDeletingAnotherAccountsArtifact(t *testing.T) {
+	cfg, _ := hookWorld(t, time.Minute, 40)
+	record(t, state.Artifact{ID: "abc", Account: "a", Seat: "ua@oa", At: hookClock})
+	out, _, _ := runHookT(t, cfg, "pre", preCall("Artifact", `{"action":"delete","url":"https://claude.ai/code/artifact/abc?sk=k3y"}`))
+	why := denial(t, out)
+	for _, want := range []string{"published while a was live", "delete", "now uses b", "cs use a"} {
+		if !strings.Contains(why, want) {
+			t.Errorf("reason lacks %q: %s", want, why)
+		}
+	}
+	if strings.Contains(why, "publish it again") {
+		t.Errorf("a delete is told to publish again: %s", why)
 	}
 }
 
@@ -238,7 +280,7 @@ func TestThePreHookRefusesACallOnAnotherAccountsArtifact(t *testing.T) {
 func TestThePreHookOffersNoWayBackToAnOwnerWithoutRoom(t *testing.T) {
 	cfg, _ := hookWorld(t, time.Minute, 97)
 	record(t, state.Artifact{ID: "abc", Account: "a", Seat: "ua@oa", At: hookClock})
-	why := denial(t, func() string {
+	why := guardNote(t, func() string {
 		out, _, _ := runHookT(t, cfg, "pre", preCall("Artifact", `{"action":"read","url":"https://claude.ai/artifact/abc"}`))
 		return out
 	}())
@@ -266,13 +308,13 @@ func TestThePreHookLetsTheOwnersAndUnknownCallsGoOn(t *testing.T) {
 }
 
 // A file path is the conversation's handle on its artifact: a publish of the
-// same path in the same session updates it, so it is guarded; another
+// same path in the same session updates it, so it gets the note; another
 // session's publish of that path makes a new one.
 func TestThePreHookGuardsARepublishByPathInTheSameSessionOnly(t *testing.T) {
 	cfg, _ := hookWorld(t, time.Minute, 40)
 	record(t, state.Artifact{ID: "abc", Path: "/w/page.html", Session: "s1", Account: "a", Seat: "ua@oa", At: hookClock})
 	out, _, _ := runHookT(t, cfg, "pre", preCall("Artifact", `{"file_path":"/w/page.html"}`))
-	denial(t, out)
+	guardNote(t, out)
 	other := strings.Replace(preCall("Artifact", `{"file_path":"/w/page.html"}`), `"s1"`, `"s2"`, 1)
 	if out, _, _ := runHookT(t, cfg, "pre", other); out != "" {
 		t.Fatalf("another session's publish was refused: %q", out)
@@ -289,18 +331,18 @@ func TestTheOwnerIsMatchedBySeatAcrossARename(t *testing.T) {
 		t.Fatalf("a renamed live account's own artifact was refused: %q", out)
 	}
 	out, _, _ := runHookT(t, cfg, "pre", preCall("Artifact", `{"action":"read","url":"https://claude.ai/artifact/abc"}`))
-	if why := denial(t, out); !strings.Contains(why, "belongs to a:") || strings.Contains(why, "a-before") {
+	if why := guardNote(t, out); !strings.Contains(why, "while a was live") || strings.Contains(why, "a-before") {
 		t.Fatalf("reason does not name a as it is called now: %s", why)
 	}
 }
 
-// A guard waits out the settle first: the refusal is about the account the
+// A guard waits out the settle first: the note is about the account the
 // call will act as.
 func TestThePreHookSettlesBeforeItGuards(t *testing.T) {
 	cfg, sleeps := hookWorld(t, 10*time.Second, 40)
 	record(t, state.Artifact{ID: "abc", Account: "a", Seat: "ua@oa", At: hookClock})
 	out, _, _ := runHookT(t, cfg, "pre", preCall("Artifact", `{"action":"read","url":"https://claude.ai/artifact/abc"}`))
-	denial(t, out)
+	guardNote(t, out)
 	if len(*sleeps) != 1 {
 		t.Fatalf("slept %v before refusing, want the settle first", *sleeps)
 	}
@@ -372,7 +414,7 @@ func TestThePreHookOffersNoWayBackToAnOwnerNoLongerSetUp(t *testing.T) {
 	cfg, _ := hookWorld(t, time.Minute, 40)
 	record(t, state.Artifact{ID: "abc", Account: "gone", Seat: "ug@og", At: hookClock})
 	out, _, _ := runHookT(t, cfg, "pre", preCall("Artifact", `{"action":"read","url":"https://claude.ai/artifact/abc"}`))
-	why := denial(t, out)
+	why := guardNote(t, out)
 	if strings.Contains(why, "cs use") || !strings.Contains(why, "no longer set up") || !strings.Contains(why, "publish") {
 		t.Fatalf("reason: %s", why)
 	}
@@ -385,7 +427,8 @@ func TestThePreHookOffersNoWayBackToAnOwnerNoLongerSetUp(t *testing.T) {
 // (GROUND_TRUTH §45), and a navigation to another account's artifact is
 // refused, as G refuses the Artifact tools. A browser shared by several
 // accounts is signed in as one of them, nobody knows which: nothing is
-// refused there.
+// refused there. Corrected 2026-12-01: an artifact a shared with b opens
+// there too, so the navigation goes on, with a note in place of the refusal.
 
 // chromeFor maps accounts to Chrome profile folders in the hook world.
 func chromeFor(t *testing.T, dirs map[string]string) {
@@ -402,7 +445,7 @@ func chromeFor(t *testing.T, dirs map[string]string) {
 	}
 }
 
-func TestThePreHookRefusesOpeningAnotherAccountsArtifactInItsOwnBrowser(t *testing.T) {
+func TestThePreHookNotesOpeningAnotherAccountsArtifactInItsOwnBrowser(t *testing.T) {
 	cfg, _ := hookWorld(t, time.Minute, 40)
 	chromeFor(t, map[string]string{"a": "claudeswitch-a", "b": "claudeswitch-b"})
 	record(t, state.Artifact{ID: "abc", Account: "a", Seat: "ua@oa", At: hookClock})
@@ -416,13 +459,13 @@ func TestThePreHookRefusesOpeningAnotherAccountsArtifactInItsOwnBrowser(t *testi
 		if code != 0 {
 			t.Fatalf("code %d", code)
 		}
-		why := denial(t, out)
-		for _, want := range []string{"belongs to a", "only to its owner", "b's browser", "cs use a"} {
+		why := guardNote(t, out)
+		for _, want := range []string{"published while a was live", "shared", "b's browser", "cs use a"} {
 			if !strings.Contains(why, want) {
 				t.Errorf("%s: reason lacks %q: %s", call, want, why)
 			}
 		}
-		if strings.Contains(why, "publish") {
+		if strings.Contains(why, "publish it again") {
 			t.Errorf("a navigation is told to publish: %s", why)
 		}
 	}

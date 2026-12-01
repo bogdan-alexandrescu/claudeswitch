@@ -37,6 +37,7 @@ type hookCall struct {
 type artifactInput struct {
 	Action   string `json:"action"`
 	URL      string `json:"url"`
+	Path     string `json:"path"`
 	FilePath string `json:"file_path"`
 	Asset    bool   `json:"asset"`
 }
@@ -55,9 +56,9 @@ func cmdHook(args []string) {
 // claude.ai tool calls (IMPROVEMENTS phase 1 S and G, owner decisions
 // 2026-10-21). It never fails a tool call by failing itself: every error,
 // and every call it has nothing to say about, exits 0 in silence, and the
-// call goes on through Claude Code's normal flow. Its only answer is a
-// refusal of a call on another account's artifact (pre), as hook JSON on
-// stdout.
+// call goes on through Claude Code's normal flow. Its answers (pre) are a
+// refusal of a delete of another account's artifact, or a note for Claude
+// on a call that goes on, as hook JSON on stdout.
 func runHook(args []string, stdin io.Reader, stdout, stderr io.Writer, cfgPath string) int {
 	_ = stderr
 	if len(args) == 0 {
@@ -81,9 +82,13 @@ func runHook(args []string, stdin io.Reader, stdout, stderr io.Writer, cfgPath s
 // settles (S): Claude Code's claude.ai tools act as the account before a
 // switch for up to about half a minute after it (GROUND_TRUTH §55), so the
 // call waits until settle_after_swap after the profile's last switch. Then,
-// for an Artifact tool, it guards (G): a call on an artifact another account
-// published fails as "There is no Artifact at …", so it is refused first,
-// saying whose it is and what to do.
+// for an Artifact tool, it guards (G). Only the account that published an
+// artifact can delete it, so a delete of another account's is refused first,
+// saying whose it is and what to do. Any other call goes on: claude.ai lets
+// an account the artifact was shared with read it, and one given edit access
+// publish to it, and who it was shared with is not something the plugin can
+// see. Claude is told whose it is, and the way back if claude.ai refuses
+// (corrected 2026-12-01; until then every such call was refused).
 func hookPre(in hookCall, stdout io.Writer, cfgPath string) {
 	if in.Event != "PreToolUse" || !detector.ClaudeAITool(in.Tool) {
 		return
@@ -105,23 +110,18 @@ func hookPre(in hookCall, stdout io.Writer, cfgPath string) {
 		return
 	}
 	live := ps.Active
-	var why string
+	var why, note string
 	switch {
 	case artifactTools[in.Tool]:
-		owner, ok := artifactCallOwner(in)
-		if !ok || ownedBy(cfg, owner, live) {
-			return
-		}
-		name := ownerName(cfg, owner)
-		why = fmt.Sprintf("[claudeswitch] This artifact belongs to %s: it was published while %s was live, and "+
-			"claude.ai lets only the account that published an artifact read, change or delete it. This session "+
-			"now uses %s (claudeswitch rotated its profile). ", name, name, live)
-		why += wayBack(cfg, st, name, "publish it again as a new artifact under "+live)
+		why, note = artifactGuard(cfg, st, in, live)
 	case opensPages[in.Tool]:
-		why = navigationRefusal(cfg, st, in, live)
+		note = navigationNote(cfg, st, in, live)
 	}
 	if why == "" {
-		if note := browserMoved(cfg, st, prof.Name, in, live); note != "" {
+		if moved := browserMoved(cfg, st, prof.Name, in, live); moved != "" {
+			note = strings.TrimSpace(note + " " + moved)
+		}
+		if note != "" {
 			_ = json.NewEncoder(stdout).Encode(map[string]any{"hookSpecificOutput": map[string]any{
 				"hookEventName":     "PreToolUse",
 				"additionalContext": note,
@@ -137,9 +137,34 @@ func hookPre(in hookCall, stdout io.Writer, cfgPath string) {
 	_ = json.NewEncoder(stdout).Encode(out)
 }
 
-// navigationRefusal is why a navigation in the live account's own browser
-// to another account's artifact is refused (phase 3 C1), or "".
-func navigationRefusal(cfg *config.Config, st *state.State, in hookCall, live string) string {
+// artifactGuard is what G says about an Artifact tool call on an artifact
+// another account published: why a delete is refused, or else a note for
+// Claude on a call that goes on. Both are "" for the live account's own
+// artifacts and ones the plugin did not see published.
+func artifactGuard(cfg *config.Config, st *state.State, in hookCall, live string) (why, note string) {
+	owner, ok := artifactCallOwner(in)
+	if !ok || ownedBy(cfg, owner, live) {
+		return "", ""
+	}
+	name := ownerName(cfg, owner)
+	var ai artifactInput
+	_ = json.Unmarshal(in.Input, &ai)
+	if in.Tool == "Artifact" && ai.Action == "delete" && ai.Path == "" {
+		return fmt.Sprintf("[claudeswitch] This artifact was published while %s was live, and claude.ai lets only "+
+			"the account that published an artifact delete it. This session now uses %s (claudeswitch rotated "+
+			"its profile). ", name, live) + wayBack(cfg, st, name, "leave it for "+name+" to delete"), ""
+	}
+	return "", fmt.Sprintf("[claudeswitch] This artifact was published while %s was live; this session now uses "+
+		"%s (claudeswitch rotated its profile). claude.ai answers this call as %s: it can read the artifact if "+
+		"%s shared it with %s, and publish to it only with edit access. If claude.ai refuses, it was not shared "+
+		"that way. ", name, live, live, name, live) + wayBack(cfg, st, name, "publish it again as a new artifact under "+live)
+}
+
+// navigationNote is what Claude is told before a navigation, in the live
+// account's own browser, to another account's artifact (phase 3 C1), or "".
+// It used to be refused; it goes on now, since an artifact shared with the
+// live account opens there.
+func navigationNote(cfg *config.Config, st *state.State, in hookCall, live string) string {
 	dir, own := st.OwnBrowser(live)
 	if !own {
 		return ""
@@ -149,10 +174,10 @@ func navigationRefusal(cfg *config.Config, st *state.State, in hookCall, live st
 		return ""
 	}
 	name := ownerName(cfg, owner)
-	why := fmt.Sprintf("[claudeswitch] This artifact belongs to %s, and claude.ai shows an artifact only to its "+
-		"owner. Claude in Chrome here reaches %s's browser (Chrome profile %q, signed in as %s), where it "+
-		"would show as private. ", name, live, readChromeLocal().nameOf(dir), live)
-	return why + wayBack(cfg, st, name, "open one of "+live+"'s own instead")
+	why := fmt.Sprintf("[claudeswitch] This artifact was published while %s was live. Claude in Chrome here "+
+		"reaches %s's browser (Chrome profile %q, signed in as %s): unless %s shared it with %s, it shows as "+
+		"private there. If it does, ", name, live, readChromeLocal().nameOf(dir), live, name, live)
+	return why + lowerFirst(wayBack(cfg, st, name, "open one of "+live+"'s own instead"))
 }
 
 // browserMoved is what a session's first Claude in Chrome call after its
@@ -259,6 +284,14 @@ func wayBack(cfg *config.Config, st *state.State, name, instead string) string {
 		return fmt.Sprintf("Either run `cs use %s` (%s has room: %s) and retry, or %s.", name, name, how, instead)
 	}
 	return fmt.Sprintf("%s has no room now (%s), so %s, or wait for %s to recover.", name, how, instead, name)
+}
+
+// lowerFirst lowers a sentence's first letter, to run it on after a comma.
+func lowerFirst(s string) string {
+	if s == "" {
+		return s
+	}
+	return strings.ToLower(s[:1]) + s[1:]
 }
 
 // settle waits until settle_after_swap after the profile's last switch, and
