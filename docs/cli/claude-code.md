@@ -453,7 +453,8 @@ not wait at all.
 
 **Guard.** After a publish, `cs hook post` records the artifact's id, the
 file it came from and the session, for the account live then (and its seat,
-so a renamed account still owns its artifacts). If a switch came while the
+so a renamed account still owns its artifacts). A republish by an account
+given edit access keeps the publisher as the owner. If a switch came while the
 call ran, the owner is uncertain and nothing is recorded. Before an
 Artifact, ArtifactComments or ArtifactData call on a recorded artifact
 (named by its URL, a share link's `?sk=` included, or, in the session that
