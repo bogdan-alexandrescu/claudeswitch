@@ -483,8 +483,9 @@ Until 2026-12-01 every such call was refused, shared or not.
 
 **In Chrome too.** An artifact that was not shared with an account shows as
 "This artifact is private" to it. When the live account has a Chrome profile
-of its own (`cs chrome add`, mapped to no other account), the browser Claude
-in Chrome reaches is signed in as the live account, and before a `navigate`
+of its own (`cs chrome add`, mapped to no other account), a new Claude in
+Chrome connection reaches a browser signed in as the live account (a session
+already connected keeps its browser until it reconnects, below), and before a `navigate`
 (or a `browser_batch` navigate) to a recorded artifact of another account
 Claude is told the same: it opens there if it was shared, and otherwise
 `cs use <owner>` or one of the live account's own will do. With a Chrome
