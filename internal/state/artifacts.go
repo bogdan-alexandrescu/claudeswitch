@@ -81,7 +81,14 @@ func readArtifacts() ([]Artifact, error) {
 
 // RecordArtifact adds a publish to the book, replacing an earlier record of
 // the same artifact, and drops the oldest past ArtifactKeep.
-func RecordArtifact(a Artifact) error {
+func RecordArtifact(a Artifact) error { return recordArtifact(a, false) }
+
+// RecordArtifactUpdate records a publish that updated an artifact which
+// already existed, only if its publisher is on record, checked under the
+// same lock as the write: whoever was live need not be its publisher.
+func RecordArtifactUpdate(a Artifact) error { return recordArtifact(a, true) }
+
+func recordArtifact(a Artifact, update bool) error {
 	lk, err := blockingLock(lockPath(artifactsLockName))
 	if err != nil {
 		return err
@@ -90,6 +97,15 @@ func RecordArtifact(a Artifact) error {
 	all, err := readArtifacts()
 	if err != nil {
 		all = nil // an unreadable book is started again rather than blocking every publish
+	}
+	// An artifact's publisher never changes: a republish by an account given
+	// edit access updates the file, session and time, not whose it is.
+	i := slices.IndexFunc(all, func(x Artifact) bool { return x.ID == a.ID })
+	switch {
+	case i >= 0:
+		a.Account, a.Seat = all[i].Account, all[i].Seat
+	case update:
+		return nil
 	}
 	all = slices.DeleteFunc(all, func(x Artifact) bool { return x.ID == a.ID })
 	all = append([]Artifact{a}, all...)

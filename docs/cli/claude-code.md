@@ -453,31 +453,43 @@ not wait at all.
 
 **Guard.** After a publish, `cs hook post` records the artifact's id, the
 file it came from and the session, for the account live then (and its seat,
-so a renamed account still owns its artifacts). If a switch came while the
+so a renamed account still owns its artifacts). A republish by an account
+given edit access keeps the publisher as the owner, and a publish to an
+artifact the plugin never recorded (one named by its url) records nothing,
+since whoever is live need not be its publisher. If a switch came while the
 call ran, the owner is uncertain and nothing is recorded. Before an
 Artifact, ArtifactComments or ArtifactData call on a recorded artifact
-(named by its URL, or, in the session that published it, by its file) while
-another account is live, `cs hook pre` refuses the call, and Claude reads:
+(named by its URL, a share link's `?sk=` included, or, in the session that
+published it, by its file) while another account is live, `cs hook pre`
+lets the call go on and tells Claude whose it is. claude.ai decides: it lets
+an account the artifact was shared with read it, and one given edit access
+publish to it, and who it was shared with is not something the plugin can
+see. Claude reads:
 
 ```
-[claudeswitch] This artifact belongs to work-a: it was published while work-a was live, and
-claude.ai lets only the account that published an artifact read, change or delete it. This
-session now uses work-b (claudeswitch rotated its profile). Either run `cs use work-a` (work-a
-has room: session 40%, week 20%) and retry, or publish it again as a new artifact under work-b.
+[claudeswitch] This artifact was published while work-a was live; this session now uses
+work-b (claudeswitch rotated its profile). claude.ai answers this call as work-b: it can read
+the artifact if work-a shared it with work-b, and publish to it only with edit access. If
+claude.ai refuses, it was not shared that way. Either run `cs use work-a` (work-a has room:
+session 40%, week 20%) and retry, or publish it again as a new artifact under work-b.
 ```
 
-When the owner has no room it offers only the new artifact. `open` is never
-refused (it shows the page in the person's own browser), nor is an artifact
-the plugin did not see published.
+Only a delete is refused (an asset's delete is not): claude.ai lets only the
+account that published an artifact delete it, so the refusal offers `cs use
+work-a` or leaving it for work-a to delete. When the owner has no room it
+offers only the other way. `open` never gets a note (it shows the page in the
+person's own browser), nor does an artifact the plugin did not see published.
+Until 2026-12-01 every such call was refused, shared or not.
 
-**In Chrome too.** claude.ai shows an artifact only to its owner, so Claude
-in Chrome opening another account's gets "This artifact is private". When the
-live account has a Chrome profile of its own (`cs chrome add`, mapped to no
-other account), the browser Claude in Chrome reaches is signed in as the live
-account, and a `navigate` (or a `browser_batch` navigate) to a recorded
-artifact of another account is refused the same way, offering `cs use
-<owner>` or opening one of the live account's own. With a Chrome profile
-shared by several accounts, or none, nothing is refused: whose claude.ai it
+**In Chrome too.** An artifact that was not shared with an account shows as
+"This artifact is private" to it. When the live account has a Chrome profile
+of its own (`cs chrome add`, mapped to no other account), a new Claude in
+Chrome connection reaches a browser signed in as the live account (a session
+already connected keeps its browser until it reconnects, below), and before a `navigate`
+(or a `browser_batch` navigate) to a recorded artifact of another account
+Claude is told the same: it opens there if it was shared, and otherwise
+`cs use <owner>` or one of the live account's own will do. With a Chrome
+profile shared by several accounts, or none, nothing is said: whose claude.ai it
 shows is not known. The record is
 `~/.local/state/claudeswitch/artifacts.json`, the newest 500.
 
