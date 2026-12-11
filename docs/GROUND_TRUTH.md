@@ -1755,3 +1755,23 @@ first run (`20261025-023645`, made from the app) were still there by name.
 `toTrash` needs only those (a stat for a free name, `MkdirAll` of an existing
 folder, `rename`), never a listing, so the daemon's runs are not blocked by
 it. Undo finds its folders the same way, by the paths in the journal.
+
+## 58. Claude Code ends a login by emptying the credential in place (observed 2026-12-11)
+
+A profile whose login could no longer be renewed (the token endpoint answered
+"Refresh token expired" from 2026-11-22) kept its live item, `Claude Code-credentials-<hash>`, with the
+expired pair in it for weeks. On 2026-12-11 the item was rewritten in place:
+`claudeAiOauth` still there, with `accessToken` and `refreshToken` empty,
+`expiresAt` and `refreshTokenExpiresAt` 0, the scopes kept, and a new field,
+`loginEnded: "time_limit"`. `mcpOAuth` was kept. The item is not deleted, so
+"no such item" is not how a signed-out profile looks.
+
+An identity lookup with that empty token answers 401, and the usage endpoint
+refuses it with Retry-After: 3600. claudeswitch therefore asks nothing with it:
+such an item holds no account (`OAuth.SignedOut`), the profile is recorded as
+signed out, and it is watched, never rotated, until someone signs in there.
+
+Before the item is emptied, the expired token can still be attributed: a
+token's seat never changes, so the seat an identity lookup proved for it while
+it answered is kept in state (`seat_key`, `seat`) and settles the check before
+a switch with no call.

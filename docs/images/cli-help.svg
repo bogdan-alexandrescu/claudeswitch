@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="2626" viewBox="0 0 820 2626" role="img" aria-label="cs">
-<rect x="0.5" y="0.5" width="819" height="2625" rx="9" fill="#17181b" stroke="#2c2f35"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="2833" viewBox="0 0 820 2833" role="img" aria-label="cs">
+<rect x="0.5" y="0.5" width="819" height="2832" rx="9" fill="#17181b" stroke="#2c2f35"/>
 <path d="M0.5 32 V9.5 a9 9 0 0 1 9 -9 H810.5 a9 9 0 0 1 9 9 V32 Z" fill="#1f2125" stroke="#2c2f35"/>
 <circle cx="18" cy="16" r="5.5" fill="#3a3d43"/>
 <circle cx="36" cy="16" r="5.5" fill="#3a3d43"/>
@@ -8,7 +8,7 @@
 <g font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="13.0" fill="#dfe4ea" style="font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 0" xml:space="preserve">
 <text x="20.0" y="60.0" fill="#5f6670" textLength="7.8" lengthAdjust="spacingAndGlyphs">$</text>
 <text x="35.6" y="60.0" fill="#f4f7fa" font-weight="700" textLength="15.6" lengthAdjust="spacingAndGlyphs">cs</text>
-<text x="20.0" y="78.8" textLength="585.0" lengthAdjust="spacingAndGlyphs">claudeswitch v0.8.22 — keeps Claude Code on an account that still has quota</text>
+<text x="20.0" y="78.8" textLength="585.0" lengthAdjust="spacingAndGlyphs">claudeswitch v0.8.23 — keeps Claude Code on an account that still has quota</text>
 <text x="35.6" y="116.6" textLength="46.8" lengthAdjust="spacingAndGlyphs">status</text>
 <text x="121.4" y="116.6" textLength="452.4" lengthAdjust="spacingAndGlyphs">what every configured account&#x27;s quota looks like right now</text>
 <text x="35.6" y="135.4" textLength="39.0" lengthAdjust="spacingAndGlyphs">watch</text>
@@ -44,126 +44,138 @@
 <text x="121.4" y="550.1" textLength="436.8" lengthAdjust="spacingAndGlyphs">with --no-open, finish it with: login &lt;id&gt; --code &lt;code&gt;</text>
 <text x="121.4" y="569.0" textLength="483.6" lengthAdjust="spacingAndGlyphs">--org &lt;org-id&gt;: sign in to that organization; --pool &lt;pool&gt; or</text>
 <text x="121.4" y="587.8" textLength="273.0" lengthAdjust="spacingAndGlyphs">--no-pool: where a new account goes</text>
-<text x="35.6" y="606.7" textLength="62.4" lengthAdjust="spacingAndGlyphs">add &lt;id&gt;</text>
-<text x="121.4" y="606.7" textLength="405.6" lengthAdjust="spacingAndGlyphs">vault the credential that is live right now, as &lt;id&gt;</text>
-<text x="121.4" y="625.5" textLength="483.6" lengthAdjust="spacingAndGlyphs">(--from &lt;profile&gt;: the one live in that profile; --pool &lt;pool&gt;</text>
-<text x="121.4" y="644.4" textLength="304.2" lengthAdjust="spacingAndGlyphs">or --no-pool: where a new account goes)</text>
-<text x="35.6" y="663.2" textLength="62.4" lengthAdjust="spacingAndGlyphs">use &lt;id&gt;</text>
-<text x="121.4" y="663.2" textLength="514.8" lengthAdjust="spacingAndGlyphs">switch Claude Code onto a vaulted account (hot; no restart needed)</text>
-<text x="35.6" y="682.1" textLength="62.4" lengthAdjust="spacingAndGlyphs">accounts</text>
-<text x="121.4" y="682.1" textLength="156.0" lengthAdjust="spacingAndGlyphs">what is in the vault</text>
-<text x="35.6" y="700.9" textLength="31.2" lengthAdjust="spacingAndGlyphs">plan</text>
-<text x="121.4" y="700.9" textLength="382.2" lengthAdjust="spacingAndGlyphs">the rotation decision right now (changes nothing)</text>
-<text x="35.6" y="719.8" textLength="23.4" lengthAdjust="spacingAndGlyphs">why</text>
-<text x="121.4" y="719.8" textLength="444.6" lengthAdjust="spacingAndGlyphs">the same decision, account by account, with the reasoning</text>
-<text x="35.6" y="738.6" textLength="23.4" lengthAdjust="spacingAndGlyphs">top</text>
-<text x="121.4" y="738.6" textLength="413.4" lengthAdjust="spacingAndGlyphs">a live view that refreshes in place (ctrl-c to leave)</text>
-<text x="35.6" y="757.5" textLength="39.0" lengthAdjust="spacingAndGlyphs">audit</text>
-<text x="121.4" y="757.5" textLength="358.8" lengthAdjust="spacingAndGlyphs">what the daemon has observed, decided and done</text>
-<text x="35.6" y="776.3" textLength="46.8" lengthAdjust="spacingAndGlyphs">forget</text>
-<text x="121.4" y="776.3" textLength="475.8" lengthAdjust="spacingAndGlyphs">drop an account&#x27;s recorded observations (not its vault entry)</text>
-<text x="35.6" y="795.2" textLength="46.8" lengthAdjust="spacingAndGlyphs">remove</text>
-<text x="121.4" y="795.2" textLength="499.2" lengthAdjust="spacingAndGlyphs">delete an account everywhere: credential, config block, pool and</text>
-<text x="121.4" y="814.0" textLength="460.2" lengthAdjust="spacingAndGlyphs">priority entries, observations (--yes to skip the question)</text>
-<text x="35.6" y="832.9" textLength="46.8" lengthAdjust="spacingAndGlyphs">rename</text>
-<text x="121.4" y="832.9" textLength="475.8" lengthAdjust="spacingAndGlyphs">give a vaulted account a different id, keeping its credential</text>
-<text x="35.6" y="851.7" textLength="54.6" lengthAdjust="spacingAndGlyphs">account</text>
-<text x="121.4" y="851.7" textLength="366.6" lengthAdjust="spacingAndGlyphs">list | rename | delete | pin | unpin | priority</text>
-<text x="121.4" y="870.6" textLength="436.8" lengthAdjust="spacingAndGlyphs">pin &lt;id&gt; [--profile &lt;p&gt;]: stop rotation where it is live</text>
-<text x="35.6" y="889.4" textLength="124.8" lengthAdjust="spacingAndGlyphs">priority &lt;id&gt;...</text>
-<text x="121.4" y="908.3" textLength="171.6" lengthAdjust="spacingAndGlyphs">set the rotation order</text>
-<text x="35.6" y="927.1" textLength="46.8" lengthAdjust="spacingAndGlyphs">daemon</text>
-<text x="121.4" y="927.1" textLength="608.4" lengthAdjust="spacingAndGlyphs">status | start | stop | restart | live | dry-run | install | uninstall | check</text>
-<text x="121.4" y="946.0" textLength="374.4" lengthAdjust="spacingAndGlyphs">the background service, as install.sh sets it up</text>
-<text x="35.6" y="964.8" textLength="538.2" lengthAdjust="spacingAndGlyphs">statusline one compact line for Claude Code&#x27;s status line (read-only)</text>
-<text x="121.4" y="983.7" textLength="413.4" lengthAdjust="spacingAndGlyphs">install / uninstall set it in ~/.claude/settings.json</text>
-<text x="35.6" y="1002.5" textLength="54.6" lengthAdjust="spacingAndGlyphs">context</text>
-<text x="121.4" y="1002.5" textLength="444.6" lengthAdjust="spacingAndGlyphs">quota context for a Claude Code session start (read-only)</text>
-<text x="35.6" y="1021.4" textLength="46.8" lengthAdjust="spacingAndGlyphs">whoami</text>
-<text x="121.4" y="1021.4" textLength="296.4" lengthAdjust="spacingAndGlyphs">which Claude account is live right now</text>
-<text x="35.6" y="1040.2" textLength="62.4" lengthAdjust="spacingAndGlyphs">identify</text>
-<text x="121.4" y="1040.2" textLength="405.6" lengthAdjust="spacingAndGlyphs">record which seat each vaulted credential belongs to</text>
-<text x="35.6" y="1059.1" textLength="54.6" lengthAdjust="spacingAndGlyphs">refresh</text>
-<text x="121.4" y="1059.1" textLength="444.6" lengthAdjust="spacingAndGlyphs">renew a vaulted account&#x27;s credential (never the live one)</text>
-<text x="35.6" y="1077.9" textLength="62.4" lengthAdjust="spacingAndGlyphs">recovery</text>
-<text x="121.4" y="1077.9" textLength="530.4" lengthAdjust="spacingAndGlyphs">credentials a switch kept because it could not tell whose they were;</text>
-<text x="121.4" y="1096.8" textLength="475.8" lengthAdjust="spacingAndGlyphs">restore &lt;slot&gt; &lt;account&gt; vaults one, clear &lt;slot&gt; deletes one</text>
-<text x="35.6" y="1115.6" textLength="514.8" lengthAdjust="spacingAndGlyphs">profile create &lt;name&gt; [--dir PATH] [--pool a,b] [--seed &lt;account&gt;]</text>
-<text x="121.4" y="1134.5" textLength="483.6" lengthAdjust="spacingAndGlyphs">make a Claude Code profile: its dir, your settings, CLAUDE.md,</text>
-<text x="121.4" y="1153.3" textLength="460.2" lengthAdjust="spacingAndGlyphs">skills, commands and agents linked from ~/.claude, your MCP</text>
-<text x="121.4" y="1172.2" textLength="499.2" lengthAdjust="spacingAndGlyphs">servers copied, its [[profile]] block; --seed signs it in with a</text>
-<text x="121.4" y="1191.0" textLength="257.4" lengthAdjust="spacingAndGlyphs">vaulted account live nowhere else</text>
-<text x="35.6" y="1209.9" textLength="226.2" lengthAdjust="spacingAndGlyphs">profile seed &lt;name&gt; &lt;account&gt;</text>
-<text x="121.4" y="1228.7" textLength="460.2" lengthAdjust="spacingAndGlyphs">sign a profile with no credential in with a vaulted account</text>
-<text x="35.6" y="1247.6" textLength="93.6" lengthAdjust="spacingAndGlyphs">profile list</text>
-<text x="121.4" y="1266.4" textLength="327.6" lengthAdjust="spacingAndGlyphs">each profile&#x27;s dir, pools and live account</text>
-<text x="35.6" y="1285.2" textLength="296.4" lengthAdjust="spacingAndGlyphs">profile remove &lt;name&gt; [--to &lt;profile&gt;]</text>
-<text x="121.4" y="1304.1" textLength="436.8" lengthAdjust="spacingAndGlyphs">remove a profile; its own accounts join --to, or default</text>
-<text x="35.6" y="1323.0" textLength="163.8" lengthAdjust="spacingAndGlyphs">profile forget &lt;name&gt;</text>
-<text x="121.4" y="1341.8" textLength="538.2" lengthAdjust="spacingAndGlyphs">release the guard on a removed or re-pointed profile&#x27;s old credential</text>
-<text x="35.6" y="1360.7" textLength="234.0" lengthAdjust="spacingAndGlyphs">profile pools &lt;name&gt; &lt;pool&gt;...</text>
-<text x="121.4" y="1379.5" textLength="452.4" lengthAdjust="spacingAndGlyphs">the pools a profile uses, in order; profiles that list one</text>
-<text x="121.4" y="1398.4" textLength="358.8" lengthAdjust="spacingAndGlyphs">pool share its accounts, one profile at a time</text>
-<text x="35.6" y="1417.2" textLength="444.6" lengthAdjust="spacingAndGlyphs">profile pool &lt;name&gt; add|remove &lt;account&gt; [--to &lt;profile&gt;]</text>
-<text x="121.4" y="1436.1" textLength="429.0" lengthAdjust="spacingAndGlyphs">change a profile&#x27;s own pool (an account is in one pool)</text>
-<text x="35.6" y="1454.9" textLength="507.0" lengthAdjust="spacingAndGlyphs">pool list | create &lt;name&gt; [&lt;account&gt;...] | add &lt;pool&gt; &lt;account&gt; |</text>
-<text x="35.6" y="1473.8" textLength="460.2" lengthAdjust="spacingAndGlyphs">pool remove &lt;pool&gt; &lt;account&gt; | move &lt;account&gt; --to &lt;pool&gt; |</text>
-<text x="35.6" y="1492.6" textLength="553.8" lengthAdjust="spacingAndGlyphs">pool rename &lt;pool&gt; &lt;new-name&gt; | delete &lt;name&gt; [--to &lt;pool&gt; | --no-pool]</text>
-<text x="121.4" y="1511.5" textLength="475.8" lengthAdjust="spacingAndGlyphs">named pools of accounts ([[pool]]); a profile&#x27;s own pool goes</text>
-<text x="121.4" y="1530.3" textLength="163.8" lengthAdjust="spacingAndGlyphs">by the profile&#x27;s name</text>
-<text x="35.6" y="1549.2" textLength="312.0" lengthAdjust="spacingAndGlyphs">profile set &lt;name&gt; &lt;key&gt; &lt;value|inherit&gt;</text>
-<text x="121.4" y="1568.0" textLength="421.2" lengthAdjust="spacingAndGlyphs">a per-profile switch_at, switch_at_weekly, hard_floor,</text>
-<text x="121.4" y="1586.9" textLength="491.4" lengthAdjust="spacingAndGlyphs">landing_margin, prefer or models; or chrome, the Chrome profile</text>
-<text x="121.4" y="1605.7" textLength="444.6" lengthAdjust="spacingAndGlyphs">(name or folder) Claude in Chrome is used from; or paths,</text>
-<text x="121.4" y="1624.6" textLength="390.0" lengthAdjust="spacingAndGlyphs">the folders (globs, a,b) the profile is picked for</text>
-<text x="35.6" y="1643.4" textLength="202.8" lengthAdjust="spacingAndGlyphs">profile which [--dir PATH]</text>
-<text x="121.4" y="1662.3" textLength="468.0" lengthAdjust="spacingAndGlyphs">the profile a folder picks: the one whose paths it is under,</text>
-<text x="121.4" y="1681.1" textLength="93.6" lengthAdjust="spacingAndGlyphs">else default</text>
-<text x="35.6" y="1700.0" textLength="202.8" lengthAdjust="spacingAndGlyphs">profile hook zsh|bash|fish</text>
-<text x="121.4" y="1718.8" textLength="436.8" lengthAdjust="spacingAndGlyphs">a shell hook that sets CLAUDE_CONFIG_DIR to the folder&#x27;s</text>
-<text x="121.4" y="1737.7" textLength="101.4" lengthAdjust="spacingAndGlyphs">profile on cd</text>
-<text x="35.6" y="1756.5" textLength="179.4" lengthAdjust="spacingAndGlyphs">profile recent [&lt;name&gt;]</text>
-<text x="121.4" y="1775.4" textLength="483.6" lengthAdjust="spacingAndGlyphs">the folders Claude Code was used in under each profile, newest</text>
-<text x="121.4" y="1794.2" textLength="39.0" lengthAdjust="spacingAndGlyphs">first</text>
-<text x="35.6" y="1813.1" textLength="366.6" lengthAdjust="spacingAndGlyphs">profile share &lt;name&gt; &lt;item&gt; | own &lt;name&gt; &lt;item&gt;</text>
-<text x="121.4" y="1831.9" textLength="483.6" lengthAdjust="spacingAndGlyphs">link a profile&#x27;s CLAUDE.md, settings.json, skills, commands or</text>
-<text x="121.4" y="1850.8" textLength="483.6" lengthAdjust="spacingAndGlyphs">agents to ~/.claude&#x27;s (its own one kept beside it), or make it</text>
-<text x="121.4" y="1869.6" textLength="132.6" lengthAdjust="spacingAndGlyphs">a copy of its own</text>
-<text x="35.6" y="1888.5" textLength="249.6" lengthAdjust="spacingAndGlyphs">run [&lt;profile&gt;] [-- claude args]</text>
-<text x="121.4" y="1907.3" textLength="483.6" lengthAdjust="spacingAndGlyphs">start Claude Code in a profile (CLAUDE_CONFIG_DIR set for it);</text>
-<text x="121.4" y="1926.2" textLength="273.0" lengthAdjust="spacingAndGlyphs">with no name, this folder&#x27;s profile</text>
-<text x="35.6" y="1945.0" textLength="210.6" lengthAdjust="spacingAndGlyphs">claude show [--profile &lt;p&gt;]</text>
-<text x="121.4" y="1963.9" textLength="460.2" lengthAdjust="spacingAndGlyphs">what Claude Code reads from ~/.claude (CLAUDE.md, settings,</text>
-<text x="121.4" y="1982.7" textLength="475.8" lengthAdjust="spacingAndGlyphs">skills, agents, commands, plugins, MCP servers) and what each</text>
-<text x="121.4" y="2001.6" textLength="452.4" lengthAdjust="spacingAndGlyphs">profile shares with it; --profile: what that profile reads</text>
-<text x="35.6" y="2020.4" textLength="405.6" lengthAdjust="spacingAndGlyphs">claude write CLAUDE.md|settings.json [--profile &lt;p&gt;]</text>
-<text x="121.4" y="2039.3" textLength="444.6" lengthAdjust="spacingAndGlyphs">replace the file a profile reads with what is on stdin (a</text>
-<text x="121.4" y="2058.1" textLength="405.6" lengthAdjust="spacingAndGlyphs">shared one changes for every profile that shares it)</text>
-<text x="35.6" y="2076.9" textLength="413.4" lengthAdjust="spacingAndGlyphs">claude plugin enable|disable &lt;plugin&gt; [--profile &lt;p&gt;]</text>
-<text x="121.4" y="2095.8" textLength="444.6" lengthAdjust="spacingAndGlyphs">turn a plugin on or off in a profile, through Claude Code</text>
-<text x="35.6" y="2114.7" textLength="366.6" lengthAdjust="spacingAndGlyphs">chrome add &lt;account&gt; [--existing &lt;name|folder&gt;]</text>
-<text x="121.4" y="2133.5" textLength="507.0" lengthAdjust="spacingAndGlyphs">open a new Chrome profile for that account, for Claude in Chrome;</text>
-<text x="121.4" y="2152.4" textLength="397.8" lengthAdjust="spacingAndGlyphs">--existing uses one of your Chrome profiles instead</text>
-<text x="35.6" y="2171.2" textLength="195.0" lengthAdjust="spacingAndGlyphs">chrome [open] [&lt;account&gt;]</text>
-<text x="121.4" y="2190.1" textLength="444.6" lengthAdjust="spacingAndGlyphs">open its Chrome profile (no account: the one live in this</text>
-<text x="121.4" y="2208.9" textLength="452.4" lengthAdjust="spacingAndGlyphs">shell&#x27;s profile): its own, else its profile&#x27;s chrome, else</text>
-<text x="121.4" y="2227.8" textLength="140.4" lengthAdjust="spacingAndGlyphs">Chrome&#x27;s last used</text>
-<text x="35.6" y="2246.6" textLength="195.0" lengthAdjust="spacingAndGlyphs">chrome signin [&lt;account&gt;]</text>
-<text x="121.4" y="2265.5" textLength="475.8" lengthAdjust="spacingAndGlyphs">open that Chrome profile at the sign-in pages, to sign Claude</text>
-<text x="121.4" y="2284.3" textLength="210.6" lengthAdjust="spacingAndGlyphs">in Chrome in as the account</text>
-<text x="35.6" y="2303.2" textLength="117.0" lengthAdjust="spacingAndGlyphs">chrome profiles</text>
-<text x="121.4" y="2322.0" textLength="483.6" lengthAdjust="spacingAndGlyphs">your Chrome profiles, and which profiles and accounts use each</text>
-<text x="35.6" y="2340.9" textLength="218.4" lengthAdjust="spacingAndGlyphs">chrome check [--profile &lt;p&gt;]</text>
-<text x="121.4" y="2359.7" textLength="483.6" lengthAdjust="spacingAndGlyphs">whether Claude in Chrome can connect in a profile, and why not</text>
-<text x="35.6" y="2378.6" textLength="234.0" lengthAdjust="spacingAndGlyphs">chrome list | forget &lt;account&gt;</text>
-<text x="35.6" y="2416.2" textLength="577.2" lengthAdjust="spacingAndGlyphs">Several Claude Code profiles ([[profile]] in the config): use, add, login,</text>
-<text x="35.6" y="2435.1" textLength="592.8" lengthAdjust="spacingAndGlyphs">whoami, status, top, why and plan take --profile NAME. Without it, a command</text>
-<text x="35.6" y="2454.0" textLength="561.6" lengthAdjust="spacingAndGlyphs">acts on the profile this shell&#x27;s CLAUDE_CONFIG_DIR belongs to (use, add,</text>
-<text x="35.6" y="2472.8" textLength="499.2" lengthAdjust="spacingAndGlyphs">login, whoami), or shows every profile (status, top, why, plan).</text>
-<text x="35.6" y="2510.5" textLength="553.8" lengthAdjust="spacingAndGlyphs">help &lt;command&gt; (or &lt;command&gt; --help) shows a command&#x27;s usage and flags.</text>
-<text x="35.6" y="2548.2" textLength="585.0" lengthAdjust="spacingAndGlyphs">For scripts and the menu-bar app: config, profile, pool, account, priority,</text>
-<text x="35.6" y="2567.1" textLength="569.4" lengthAdjust="spacingAndGlyphs">remove, recovery, use, add, login --direct/--code, daemon and claude take</text>
-<text x="35.6" y="2585.9" textLength="553.8" lengthAdjust="spacingAndGlyphs">--json, never prompt, and fail with {&quot;error&quot;:{&quot;code&quot;,&quot;message&quot;,&quot;hint&quot;}}</text>
-<text x="35.6" y="2604.8" textLength="475.8" lengthAdjust="spacingAndGlyphs">(docs/APP_CLI.md). version --json names the contract version.</text>
+<text x="35.6" y="606.7" textLength="101.4" lengthAdjust="spacingAndGlyphs">reauth [&lt;id&gt;]</text>
+<text x="121.4" y="625.5" textLength="483.6" lengthAdjust="spacingAndGlyphs">sign an existing account in again (login &lt;id&gt; --direct, asking</text>
+<text x="121.4" y="644.4" textLength="468.0" lengthAdjust="spacingAndGlyphs">for its recorded address); with no &lt;id&gt;, lists what needs it</text>
+<text x="35.6" y="663.2" textLength="62.4" lengthAdjust="spacingAndGlyphs">add &lt;id&gt;</text>
+<text x="121.4" y="663.2" textLength="405.6" lengthAdjust="spacingAndGlyphs">vault the credential that is live right now, as &lt;id&gt;</text>
+<text x="121.4" y="682.1" textLength="483.6" lengthAdjust="spacingAndGlyphs">(--from &lt;profile&gt;: the one live in that profile; --pool &lt;pool&gt;</text>
+<text x="121.4" y="700.9" textLength="304.2" lengthAdjust="spacingAndGlyphs">or --no-pool: where a new account goes)</text>
+<text x="35.6" y="719.8" textLength="117.0" lengthAdjust="spacingAndGlyphs">use &lt;id|number&gt;</text>
+<text x="121.4" y="738.6" textLength="522.6" lengthAdjust="spacingAndGlyphs">switch Claude Code onto a vaulted account (hot; no restart needed);</text>
+<text x="121.4" y="757.5" textLength="273.0" lengthAdjust="spacingAndGlyphs">cs list shows each account&#x27;s number</text>
+<text x="35.6" y="776.3" textLength="140.4" lengthAdjust="spacingAndGlyphs">switch &lt;id|number&gt;</text>
+<text x="121.4" y="795.2" textLength="117.0" lengthAdjust="spacingAndGlyphs">the same as use</text>
+<text x="35.6" y="814.0" textLength="62.4" lengthAdjust="spacingAndGlyphs">accounts</text>
+<text x="121.4" y="814.0" textLength="156.0" lengthAdjust="spacingAndGlyphs">what is in the vault</text>
+<text x="35.6" y="832.9" textLength="31.2" lengthAdjust="spacingAndGlyphs">list</text>
+<text x="121.4" y="832.9" textLength="499.2" lengthAdjust="spacingAndGlyphs">every account: its state, figures, when each window clears, plan</text>
+<text x="121.4" y="851.7" textLength="436.8" lengthAdjust="spacingAndGlyphs">and email (the same as account list; --json for scripts)</text>
+<text x="35.6" y="870.6" textLength="31.2" lengthAdjust="spacingAndGlyphs">plan</text>
+<text x="121.4" y="870.6" textLength="382.2" lengthAdjust="spacingAndGlyphs">the rotation decision right now (changes nothing)</text>
+<text x="35.6" y="889.4" textLength="23.4" lengthAdjust="spacingAndGlyphs">why</text>
+<text x="121.4" y="889.4" textLength="444.6" lengthAdjust="spacingAndGlyphs">the same decision, account by account, with the reasoning</text>
+<text x="35.6" y="908.3" textLength="62.4" lengthAdjust="spacingAndGlyphs">forecast</text>
+<text x="121.4" y="908.3" textLength="460.2" lengthAdjust="spacingAndGlyphs">how many hours of use each account and pool has left at its</text>
+<text x="121.4" y="927.1" textLength="499.2" lengthAdjust="spacingAndGlyphs">speed, and which accounts someone elsewhere is spending (--json)</text>
+<text x="35.6" y="946.0" textLength="23.4" lengthAdjust="spacingAndGlyphs">top</text>
+<text x="121.4" y="946.0" textLength="413.4" lengthAdjust="spacingAndGlyphs">a live view that refreshes in place (ctrl-c to leave)</text>
+<text x="35.6" y="964.8" textLength="39.0" lengthAdjust="spacingAndGlyphs">audit</text>
+<text x="121.4" y="964.8" textLength="358.8" lengthAdjust="spacingAndGlyphs">what the daemon has observed, decided and done</text>
+<text x="35.6" y="983.7" textLength="46.8" lengthAdjust="spacingAndGlyphs">forget</text>
+<text x="121.4" y="983.7" textLength="475.8" lengthAdjust="spacingAndGlyphs">drop an account&#x27;s recorded observations (not its vault entry)</text>
+<text x="35.6" y="1002.5" textLength="46.8" lengthAdjust="spacingAndGlyphs">remove</text>
+<text x="121.4" y="1002.5" textLength="499.2" lengthAdjust="spacingAndGlyphs">delete an account everywhere: credential, config block, pool and</text>
+<text x="121.4" y="1021.4" textLength="460.2" lengthAdjust="spacingAndGlyphs">priority entries, observations (--yes to skip the question)</text>
+<text x="35.6" y="1040.2" textLength="46.8" lengthAdjust="spacingAndGlyphs">rename</text>
+<text x="121.4" y="1040.2" textLength="475.8" lengthAdjust="spacingAndGlyphs">give a vaulted account a different id, keeping its credential</text>
+<text x="35.6" y="1059.1" textLength="54.6" lengthAdjust="spacingAndGlyphs">account</text>
+<text x="121.4" y="1059.1" textLength="366.6" lengthAdjust="spacingAndGlyphs">list | rename | delete | pin | unpin | priority</text>
+<text x="121.4" y="1077.9" textLength="436.8" lengthAdjust="spacingAndGlyphs">pin &lt;id&gt; [--profile &lt;p&gt;]: stop rotation where it is live</text>
+<text x="35.6" y="1096.8" textLength="124.8" lengthAdjust="spacingAndGlyphs">priority &lt;id&gt;...</text>
+<text x="121.4" y="1115.6" textLength="171.6" lengthAdjust="spacingAndGlyphs">set the rotation order</text>
+<text x="35.6" y="1134.5" textLength="46.8" lengthAdjust="spacingAndGlyphs">daemon</text>
+<text x="121.4" y="1134.5" textLength="608.4" lengthAdjust="spacingAndGlyphs">status | start | stop | restart | live | dry-run | install | uninstall | check</text>
+<text x="121.4" y="1153.3" textLength="374.4" lengthAdjust="spacingAndGlyphs">the background service, as install.sh sets it up</text>
+<text x="35.6" y="1172.2" textLength="538.2" lengthAdjust="spacingAndGlyphs">statusline one compact line for Claude Code&#x27;s status line (read-only)</text>
+<text x="121.4" y="1191.0" textLength="413.4" lengthAdjust="spacingAndGlyphs">install / uninstall set it in ~/.claude/settings.json</text>
+<text x="35.6" y="1209.9" textLength="54.6" lengthAdjust="spacingAndGlyphs">context</text>
+<text x="121.4" y="1209.9" textLength="444.6" lengthAdjust="spacingAndGlyphs">quota context for a Claude Code session start (read-only)</text>
+<text x="35.6" y="1228.7" textLength="46.8" lengthAdjust="spacingAndGlyphs">whoami</text>
+<text x="121.4" y="1228.7" textLength="296.4" lengthAdjust="spacingAndGlyphs">which Claude account is live right now</text>
+<text x="35.6" y="1247.6" textLength="62.4" lengthAdjust="spacingAndGlyphs">identify</text>
+<text x="121.4" y="1247.6" textLength="405.6" lengthAdjust="spacingAndGlyphs">record which seat each vaulted credential belongs to</text>
+<text x="35.6" y="1266.4" textLength="54.6" lengthAdjust="spacingAndGlyphs">refresh</text>
+<text x="121.4" y="1266.4" textLength="444.6" lengthAdjust="spacingAndGlyphs">renew a vaulted account&#x27;s credential (never the live one)</text>
+<text x="35.6" y="1285.2" textLength="62.4" lengthAdjust="spacingAndGlyphs">recovery</text>
+<text x="121.4" y="1285.2" textLength="530.4" lengthAdjust="spacingAndGlyphs">credentials a switch kept because it could not tell whose they were;</text>
+<text x="121.4" y="1304.1" textLength="475.8" lengthAdjust="spacingAndGlyphs">restore &lt;slot&gt; &lt;account&gt; vaults one, clear &lt;slot&gt; deletes one</text>
+<text x="35.6" y="1323.0" textLength="514.8" lengthAdjust="spacingAndGlyphs">profile create &lt;name&gt; [--dir PATH] [--pool a,b] [--seed &lt;account&gt;]</text>
+<text x="121.4" y="1341.8" textLength="483.6" lengthAdjust="spacingAndGlyphs">make a Claude Code profile: its dir, your settings, CLAUDE.md,</text>
+<text x="121.4" y="1360.7" textLength="460.2" lengthAdjust="spacingAndGlyphs">skills, commands and agents linked from ~/.claude, your MCP</text>
+<text x="121.4" y="1379.5" textLength="499.2" lengthAdjust="spacingAndGlyphs">servers copied, its [[profile]] block; --seed signs it in with a</text>
+<text x="121.4" y="1398.4" textLength="257.4" lengthAdjust="spacingAndGlyphs">vaulted account live nowhere else</text>
+<text x="35.6" y="1417.2" textLength="226.2" lengthAdjust="spacingAndGlyphs">profile seed &lt;name&gt; &lt;account&gt;</text>
+<text x="121.4" y="1436.1" textLength="460.2" lengthAdjust="spacingAndGlyphs">sign a profile with no credential in with a vaulted account</text>
+<text x="35.6" y="1454.9" textLength="93.6" lengthAdjust="spacingAndGlyphs">profile list</text>
+<text x="121.4" y="1473.8" textLength="327.6" lengthAdjust="spacingAndGlyphs">each profile&#x27;s dir, pools and live account</text>
+<text x="35.6" y="1492.6" textLength="296.4" lengthAdjust="spacingAndGlyphs">profile remove &lt;name&gt; [--to &lt;profile&gt;]</text>
+<text x="121.4" y="1511.5" textLength="436.8" lengthAdjust="spacingAndGlyphs">remove a profile; its own accounts join --to, or default</text>
+<text x="35.6" y="1530.3" textLength="163.8" lengthAdjust="spacingAndGlyphs">profile forget &lt;name&gt;</text>
+<text x="121.4" y="1549.2" textLength="538.2" lengthAdjust="spacingAndGlyphs">release the guard on a removed or re-pointed profile&#x27;s old credential</text>
+<text x="35.6" y="1568.0" textLength="234.0" lengthAdjust="spacingAndGlyphs">profile pools &lt;name&gt; &lt;pool&gt;...</text>
+<text x="121.4" y="1586.9" textLength="452.4" lengthAdjust="spacingAndGlyphs">the pools a profile uses, in order; profiles that list one</text>
+<text x="121.4" y="1605.7" textLength="358.8" lengthAdjust="spacingAndGlyphs">pool share its accounts, one profile at a time</text>
+<text x="35.6" y="1624.6" textLength="444.6" lengthAdjust="spacingAndGlyphs">profile pool &lt;name&gt; add|remove &lt;account&gt; [--to &lt;profile&gt;]</text>
+<text x="121.4" y="1643.4" textLength="429.0" lengthAdjust="spacingAndGlyphs">change a profile&#x27;s own pool (an account is in one pool)</text>
+<text x="35.6" y="1662.3" textLength="507.0" lengthAdjust="spacingAndGlyphs">pool list | create &lt;name&gt; [&lt;account&gt;...] | add &lt;pool&gt; &lt;account&gt; |</text>
+<text x="35.6" y="1681.1" textLength="460.2" lengthAdjust="spacingAndGlyphs">pool remove &lt;pool&gt; &lt;account&gt; | move &lt;account&gt; --to &lt;pool&gt; |</text>
+<text x="35.6" y="1700.0" textLength="553.8" lengthAdjust="spacingAndGlyphs">pool rename &lt;pool&gt; &lt;new-name&gt; | delete &lt;name&gt; [--to &lt;pool&gt; | --no-pool]</text>
+<text x="121.4" y="1718.8" textLength="475.8" lengthAdjust="spacingAndGlyphs">named pools of accounts ([[pool]]); a profile&#x27;s own pool goes</text>
+<text x="121.4" y="1737.7" textLength="163.8" lengthAdjust="spacingAndGlyphs">by the profile&#x27;s name</text>
+<text x="35.6" y="1756.5" textLength="312.0" lengthAdjust="spacingAndGlyphs">profile set &lt;name&gt; &lt;key&gt; &lt;value|inherit&gt;</text>
+<text x="121.4" y="1775.4" textLength="421.2" lengthAdjust="spacingAndGlyphs">a per-profile switch_at, switch_at_weekly, hard_floor,</text>
+<text x="121.4" y="1794.2" textLength="491.4" lengthAdjust="spacingAndGlyphs">landing_margin, prefer or models; or chrome, the Chrome profile</text>
+<text x="121.4" y="1813.1" textLength="444.6" lengthAdjust="spacingAndGlyphs">(name or folder) Claude in Chrome is used from; or paths,</text>
+<text x="121.4" y="1831.9" textLength="390.0" lengthAdjust="spacingAndGlyphs">the folders (globs, a,b) the profile is picked for</text>
+<text x="35.6" y="1850.8" textLength="202.8" lengthAdjust="spacingAndGlyphs">profile which [--dir PATH]</text>
+<text x="121.4" y="1869.6" textLength="468.0" lengthAdjust="spacingAndGlyphs">the profile a folder picks: the one whose paths it is under,</text>
+<text x="121.4" y="1888.5" textLength="93.6" lengthAdjust="spacingAndGlyphs">else default</text>
+<text x="35.6" y="1907.3" textLength="202.8" lengthAdjust="spacingAndGlyphs">profile hook zsh|bash|fish</text>
+<text x="121.4" y="1926.2" textLength="436.8" lengthAdjust="spacingAndGlyphs">a shell hook that sets CLAUDE_CONFIG_DIR to the folder&#x27;s</text>
+<text x="121.4" y="1945.0" textLength="101.4" lengthAdjust="spacingAndGlyphs">profile on cd</text>
+<text x="35.6" y="1963.9" textLength="179.4" lengthAdjust="spacingAndGlyphs">profile recent [&lt;name&gt;]</text>
+<text x="121.4" y="1982.7" textLength="483.6" lengthAdjust="spacingAndGlyphs">the folders Claude Code was used in under each profile, newest</text>
+<text x="121.4" y="2001.6" textLength="39.0" lengthAdjust="spacingAndGlyphs">first</text>
+<text x="35.6" y="2020.4" textLength="366.6" lengthAdjust="spacingAndGlyphs">profile share &lt;name&gt; &lt;item&gt; | own &lt;name&gt; &lt;item&gt;</text>
+<text x="121.4" y="2039.3" textLength="483.6" lengthAdjust="spacingAndGlyphs">link a profile&#x27;s CLAUDE.md, settings.json, skills, commands or</text>
+<text x="121.4" y="2058.1" textLength="483.6" lengthAdjust="spacingAndGlyphs">agents to ~/.claude&#x27;s (its own one kept beside it), or make it</text>
+<text x="121.4" y="2076.9" textLength="132.6" lengthAdjust="spacingAndGlyphs">a copy of its own</text>
+<text x="35.6" y="2095.8" textLength="249.6" lengthAdjust="spacingAndGlyphs">run [&lt;profile&gt;] [-- claude args]</text>
+<text x="121.4" y="2114.7" textLength="483.6" lengthAdjust="spacingAndGlyphs">start Claude Code in a profile (CLAUDE_CONFIG_DIR set for it);</text>
+<text x="121.4" y="2133.5" textLength="273.0" lengthAdjust="spacingAndGlyphs">with no name, this folder&#x27;s profile</text>
+<text x="35.6" y="2152.4" textLength="210.6" lengthAdjust="spacingAndGlyphs">claude show [--profile &lt;p&gt;]</text>
+<text x="121.4" y="2171.2" textLength="460.2" lengthAdjust="spacingAndGlyphs">what Claude Code reads from ~/.claude (CLAUDE.md, settings,</text>
+<text x="121.4" y="2190.1" textLength="475.8" lengthAdjust="spacingAndGlyphs">skills, agents, commands, plugins, MCP servers) and what each</text>
+<text x="121.4" y="2208.9" textLength="452.4" lengthAdjust="spacingAndGlyphs">profile shares with it; --profile: what that profile reads</text>
+<text x="35.6" y="2227.8" textLength="405.6" lengthAdjust="spacingAndGlyphs">claude write CLAUDE.md|settings.json [--profile &lt;p&gt;]</text>
+<text x="121.4" y="2246.6" textLength="444.6" lengthAdjust="spacingAndGlyphs">replace the file a profile reads with what is on stdin (a</text>
+<text x="121.4" y="2265.5" textLength="405.6" lengthAdjust="spacingAndGlyphs">shared one changes for every profile that shares it)</text>
+<text x="35.6" y="2284.3" textLength="413.4" lengthAdjust="spacingAndGlyphs">claude plugin enable|disable &lt;plugin&gt; [--profile &lt;p&gt;]</text>
+<text x="121.4" y="2303.2" textLength="444.6" lengthAdjust="spacingAndGlyphs">turn a plugin on or off in a profile, through Claude Code</text>
+<text x="35.6" y="2322.0" textLength="366.6" lengthAdjust="spacingAndGlyphs">chrome add &lt;account&gt; [--existing &lt;name|folder&gt;]</text>
+<text x="121.4" y="2340.9" textLength="507.0" lengthAdjust="spacingAndGlyphs">open a new Chrome profile for that account, for Claude in Chrome;</text>
+<text x="121.4" y="2359.7" textLength="397.8" lengthAdjust="spacingAndGlyphs">--existing uses one of your Chrome profiles instead</text>
+<text x="35.6" y="2378.6" textLength="195.0" lengthAdjust="spacingAndGlyphs">chrome [open] [&lt;account&gt;]</text>
+<text x="121.4" y="2397.4" textLength="444.6" lengthAdjust="spacingAndGlyphs">open its Chrome profile (no account: the one live in this</text>
+<text x="121.4" y="2416.2" textLength="452.4" lengthAdjust="spacingAndGlyphs">shell&#x27;s profile): its own, else its profile&#x27;s chrome, else</text>
+<text x="121.4" y="2435.1" textLength="140.4" lengthAdjust="spacingAndGlyphs">Chrome&#x27;s last used</text>
+<text x="35.6" y="2454.0" textLength="195.0" lengthAdjust="spacingAndGlyphs">chrome signin [&lt;account&gt;]</text>
+<text x="121.4" y="2472.8" textLength="475.8" lengthAdjust="spacingAndGlyphs">open that Chrome profile at the sign-in pages, to sign Claude</text>
+<text x="121.4" y="2491.7" textLength="210.6" lengthAdjust="spacingAndGlyphs">in Chrome in as the account</text>
+<text x="35.6" y="2510.5" textLength="117.0" lengthAdjust="spacingAndGlyphs">chrome profiles</text>
+<text x="121.4" y="2529.4" textLength="483.6" lengthAdjust="spacingAndGlyphs">your Chrome profiles, and which profiles and accounts use each</text>
+<text x="35.6" y="2548.2" textLength="218.4" lengthAdjust="spacingAndGlyphs">chrome check [--profile &lt;p&gt;]</text>
+<text x="121.4" y="2567.1" textLength="483.6" lengthAdjust="spacingAndGlyphs">whether Claude in Chrome can connect in a profile, and why not</text>
+<text x="35.6" y="2585.9" textLength="234.0" lengthAdjust="spacingAndGlyphs">chrome list | forget &lt;account&gt;</text>
+<text x="35.6" y="2623.6" textLength="577.2" lengthAdjust="spacingAndGlyphs">Several Claude Code profiles ([[profile]] in the config): use, add, login,</text>
+<text x="35.6" y="2642.5" textLength="592.8" lengthAdjust="spacingAndGlyphs">whoami, status, top, why and plan take --profile NAME. Without it, a command</text>
+<text x="35.6" y="2661.3" textLength="561.6" lengthAdjust="spacingAndGlyphs">acts on the profile this shell&#x27;s CLAUDE_CONFIG_DIR belongs to (use, add,</text>
+<text x="35.6" y="2680.2" textLength="499.2" lengthAdjust="spacingAndGlyphs">login, whoami), or shows every profile (status, top, why, plan).</text>
+<text x="35.6" y="2717.9" textLength="553.8" lengthAdjust="spacingAndGlyphs">help &lt;command&gt; (or &lt;command&gt; --help) shows a command&#x27;s usage and flags.</text>
+<text x="35.6" y="2755.6" textLength="585.0" lengthAdjust="spacingAndGlyphs">For scripts and the menu-bar app: config, profile, pool, account, priority,</text>
+<text x="35.6" y="2774.4" textLength="569.4" lengthAdjust="spacingAndGlyphs">remove, recovery, use, add, login --direct/--code, daemon and claude take</text>
+<text x="35.6" y="2793.2" textLength="553.8" lengthAdjust="spacingAndGlyphs">--json, never prompt, and fail with {&quot;error&quot;:{&quot;code&quot;,&quot;message&quot;,&quot;hint&quot;}}</text>
+<text x="35.6" y="2812.1" textLength="475.8" lengthAdjust="spacingAndGlyphs">(docs/APP_CLI.md). version --json names the contract version.</text>
 </g>
 </svg>

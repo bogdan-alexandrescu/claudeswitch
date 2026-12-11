@@ -54,6 +54,14 @@ func (o OAuth) RefreshDead() bool {
 	return !e.IsZero() && time.Now().After(e)
 }
 
+// SignedOut reports whether this is a login Claude Code has ended: it empties
+// the credential in place rather than deleting the item, leaving no access
+// token and no refresh token (and a loginEnded reason). Nothing can be asked
+// with it, renewed from it or revoked through it, so it holds no account.
+func (o OAuth) SignedOut() bool {
+	return o.AccessToken == "" && o.RefreshToken == ""
+}
+
 // Meta is claudeswitch's own annotation on a vault entry. It never appears in
 // the live item.
 type Meta struct {

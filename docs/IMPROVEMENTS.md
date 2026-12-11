@@ -1918,7 +1918,7 @@ CLD's calls:
   here has the account live.
 - **The pool line** uses the live account's speed, applied to the room every
   account in the pool still has before its switch point (refused, unread and
-  drained accounts left out): `saga-cs pool: ~11h of use left across 5
+  drained accounts left out): `acme-cs pool: ~11h of use left across 5
   accounts`. The runway forecast (F2) stays for the daemon's warning, `cs status
   --detail`'s trigger times and `--json`.
 - Piped `cs list` keeps its columns; the LASTS column is the bordered table's,
@@ -1946,7 +1946,7 @@ CLD's calls, in the playback the owner approved:
   week clears at …`, `∞, not being spent` or `drained: at its switch point`;
   amber under 2 hours, as the menu bar names them then. Hidden while the line
   there says the account needs sign-in, was refused or failed.
-- **The pool line** replaces the runway's: `saga-cs pool: ~83h of use left
+- **The pool line** replaces the runway's: `acme-cs pool: ~83h of use left
   across 6 accounts`, from `why --json`'s new `pool_drain` (beside
   `pool_dry_at`, additive), so the app needs no forecast of its own.
 - **The switch menu** says each account's forecast where it said `trigger Thu

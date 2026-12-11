@@ -477,6 +477,18 @@ type ProfileState struct {
 	// with Active in a merge: the newer ActiveAt wins.
 	LiveKey string `json:"live_key,omitempty"`
 	LiveOrg string `json:"live_org,omitempty"`
+	// SignedOut says the live item was read and holds a login Claude Code
+	// ended: in place, with no tokens. The profile then holds no account
+	// (Active is ""), and it is watched, never rotated, until an account is
+	// established there again (SetActive). It travels with Active in a merge.
+	SignedOut bool `json:"signed_out,omitempty"`
+	// SeatKey and Seat are a live token read in this profile (its
+	// usage.CredKey, never the token) and the seat an identity lookup proved
+	// for it. A token's seat never changes, so while the live item still holds
+	// that token the §3 check knows whose it is without asking, and after the
+	// token has expired, when it can no longer be asked with.
+	SeatKey string `json:"seat_key,omitempty"`
+	Seat    string `json:"seat,omitempty"`
 	// ClaudeAIAt is the newest claude.ai call (Claude in Chrome, an
 	// artifact, a Doc) the daemon has seen in this profile's transcripts
 	// (IMPROVEMENTS P4, phase 1 H). A rotation waits hold_for_claude_ai
@@ -706,6 +718,38 @@ func (s *State) Path() string { return s.path }
 func (in *ProfileState) SetActive(id string) {
 	in.Active = id
 	in.ActiveAt = time.Now()
+	in.SignedOut = false
+}
+
+// ProveSeat records the seat an identity lookup proved for the token with this
+// key.
+func (in *ProfileState) ProveSeat(key, seat string) {
+	if key == "" || seat == "" {
+		return
+	}
+	in.SeatKey, in.Seat = key, seat
+}
+
+// mergeSeat takes the other side's proved seat when this side has none, or
+// when the other's is for the token this side has as live. Both are true
+// facts about their tokens; the one about the live token is the useful one.
+func (in *ProfileState) mergeSeat(disk *ProfileState) {
+	if disk.SeatKey == "" || disk.SeatKey == in.SeatKey {
+		return
+	}
+	if in.SeatKey == "" || (disk.SeatKey == in.LiveKey && in.SeatKey != in.LiveKey) {
+		in.SeatKey, in.Seat = disk.SeatKey, disk.Seat
+	}
+}
+
+// SetSignedOut records that the live item holds a login Claude Code ended:
+// no account is live here, and nothing is known about a token. Stamped as
+// SetActive is, so a merge takes it over an older belief.
+func (in *ProfileState) SetSignedOut() {
+	in.Active = ""
+	in.ActiveAt = time.Now()
+	in.LiveKey, in.LiveOrg = "", ""
+	in.SignedOut = true
 }
 
 // plainState is State without its methods, so the JSON hooks below can use the
@@ -947,11 +991,13 @@ func (s *State) SaveAs(as owner) error {
 			fallthrough
 		case OwnerDaemon:
 			s.mergeProfiles(disk, func(mine, disk *ProfileState) {
+				defer mine.mergeSeat(disk)
 				// Take whichever side observed the live account more recently — a
 				// `use` that happened while we were sleeping is newer than our belief.
 				if disk.ActiveAt.After(mine.ActiveAt) {
 					mine.Active, mine.ActiveAt = disk.Active, disk.ActiveAt
 					mine.LiveKey, mine.LiveOrg = disk.LiveKey, disk.LiveOrg
+					mine.SignedOut = disk.SignedOut
 				}
 				if mine.lifted == "" || disk.Pinned != mine.lifted {
 					mine.Pinned, mine.PinHard = disk.Pinned, disk.PinHard
@@ -966,11 +1012,13 @@ func (s *State) SaveAs(as owner) error {
 			s.AppNotifiesUntil = disk.AppNotifiesUntil
 		case OwnerCLI:
 			s.mergeProfiles(disk, func(mine, disk *ProfileState) {
+				defer mine.mergeSeat(disk)
 				// Same rule from the other side: keep the daemon's Active unless we
 				// have just established a newer one ourselves.
 				if disk.ActiveAt.After(mine.ActiveAt) {
 					mine.Active, mine.ActiveAt = disk.Active, disk.ActiveAt
 					mine.LiveKey, mine.LiveOrg = disk.LiveKey, disk.LiveOrg
+					mine.SignedOut = disk.SignedOut
 				}
 				// The daemon owns the resolved item; a CLI copy may be stale.
 				mine.Item = disk.Item

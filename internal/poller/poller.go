@@ -9,6 +9,7 @@ package poller
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"slices"
@@ -378,6 +379,10 @@ func TokenFor(accountID string, activeID string) (string, error) {
 	return b.ClaudeAIOAuth.AccessToken, nil
 }
 
+// ErrSignedOut is PollActiveIn's answer for a profile whose live item holds a
+// login Claude Code ended. It is not a failure: there is nothing to read.
+var ErrSignedOut = errors.New("signed out: Claude Code ended this profile's login; sign in again to use it")
+
 // PollActive reads the live credential's usage and attributes it to a configured
 // account. This is the one call that must always be possible, so it may spend
 // the reserved slot.
@@ -392,6 +397,18 @@ func (p *Poller) PollActiveIn(ctx context.Context, profile string) (*state.Accou
 	blob, err := p.liveOf(profile).Read()
 	if err != nil {
 		return nil, err
+	}
+	// A login Claude Code ended: the item is there, with no tokens. Nothing
+	// can be asked with it (the empty token went to the usage API and was
+	// refused, a strike each time), and no account is live here, so state
+	// stops saying one is. The next login is attributed as any other.
+	if blob.ClaudeAIOAuth != nil && blob.ClaudeAIOAuth.SignedOut() {
+		if ps := p.st.Profile(profile); !ps.SignedOut || ps.Active != "" {
+			p.log.Info("this profile is signed out: Claude Code ended its login; watching it, never rotating it",
+				"profile", profile, "was", ps.Active)
+			ps.SetSignedOut()
+		}
+		return nil, ErrSignedOut
 	}
 	// Read into a scratch record first: until the org id comes back we do not
 	// know which configured account this credential belongs to.

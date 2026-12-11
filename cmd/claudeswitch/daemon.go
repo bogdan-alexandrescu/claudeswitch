@@ -507,7 +507,7 @@ func (d *daemon) start(ctx context.Context) {
 				"account", d.profState(il).Active)
 			continue
 		}
-		if _, err := d.p.PollActiveIn(ctx, il.name); err != nil {
+		if _, err := d.p.PollActiveIn(ctx, il.name); err != nil && !errors.Is(err, poller.ErrSignedOut) {
 			il.log.Warn("initial active poll failed", "err", err)
 		}
 	}
@@ -1115,6 +1115,10 @@ func (d *daemon) maintainVault(ctx context.Context) {
 				"account", ist.Active)
 		}
 	}
+
+	// What those lookups proved about each profile's live token is kept, so
+	// the §3 check can still say whose it is once it has expired.
+	recordProvedSeats(v, d.st)
 
 	// Refreshing runs in dry-run too. Dry-run means "do not rotate"; letting
 	// every stored credential expire while watching would be a strange reading

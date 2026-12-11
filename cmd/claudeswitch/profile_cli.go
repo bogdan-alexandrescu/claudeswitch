@@ -174,6 +174,31 @@ type orgKnower interface {
 	KnowOrg(key, org string)
 }
 
+// seatKnower is a holdsChecker that can be told the seat proved behind a live
+// token (vault.Vault.KnowSeat) and asked what its own lookups proved, so the
+// answer for a token outlives its expiry and the process that asked.
+type seatKnower interface {
+	KnowSeat(key, seat string)
+	ProvedSeat(key string) string
+}
+
+// recordProvedSeats writes into state the seat the checker knows for each
+// profile's live token.
+func recordProvedSeats(v any, st *state.State) {
+	k, ok := v.(seatKnower)
+	if !ok {
+		return
+	}
+	for _, ps := range st.Profiles {
+		if ps == nil || ps.LiveKey == "" {
+			continue
+		}
+		if seat := k.ProvedSeat(ps.LiveKey); seat != "" {
+			ps.ProveSeat(ps.LiveKey, seat)
+		}
+	}
+}
+
 // liveElsewhereOf is the check before a live write (§3): may accountID be live
 // in a profile other than self? It names that profile and the evidence, or
 // returns "". The daemon and `use` share it.
@@ -215,6 +240,16 @@ func liveElsewhereOf(ctx context.Context, v holdsChecker, cfg *config.Config, st
 				k.KnowOrg(ps.LiveKey, ps.LiveOrg)
 			}
 		}
+	}
+	// And the seat a lookup proved for it, which settles a token of the same
+	// organization too, expired or not.
+	if k, ok := v.(seatKnower); ok {
+		for _, ps := range st.Profiles {
+			if ps != nil {
+				k.KnowSeat(ps.SeatKey, ps.Seat)
+			}
+		}
+		defer recordProvedSeats(v, st)
 	}
 	seat := cfg.SeatOf(accountID)
 	for _, o := range targets {

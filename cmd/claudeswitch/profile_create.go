@@ -691,6 +691,8 @@ func profileList(w io.Writer, cfgPath string) error {
 		live := "none recorded"
 		if ps := st.Profiles[in.Name]; ps != nil && ps.Active != "" {
 			live = ps.Active
+		} else if ps != nil && ps.SignedOut {
+			live = "signed out (Claude Code ended its login)"
 		}
 		if _, err := cliLiveFor(in); err != nil {
 			if errors.Is(err, keychain.ErrNotFound) {

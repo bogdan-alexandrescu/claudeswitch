@@ -260,6 +260,13 @@ func (c candidate) trigger(cfg *config.Config) float64 {
 
 // Decide returns what to do now.
 func Decide(in Input) Decision {
+	// A profile whose login Claude Code ended is watched, never rotated, as
+	// one never logged in is: "no active account yet" below would sign it
+	// back in with the best account, and signing in is the person's to do.
+	if in.Live != nil && in.Live.SignedOut {
+		// Stay, not Wait: Wait is "every account is out", and says so aloud.
+		return Decision{Kind: Stay, Reason: "this profile is signed out; sign in to it, or `claudeswitch use <account>` there"}
+	}
 	if in.Pinned != "" {
 		why := ""
 		if !in.PinHard {

@@ -84,3 +84,24 @@ func TestHoldsAccountRecognisesAFreshLoginBySeat(t *testing.T) {
 		t.Error("a token whose seat cannot be read must be unknown")
 	}
 }
+
+// Claude Code ends a login it can no longer renew by emptying the credential
+// in place: the item stays, with no access token and no refresh token (and
+// loginEnded saying why). Such an item holds no account, and that is known
+// without a call. Read as "could not be confirmed absent", it refused every
+// account of the same organization in every other profile (observed
+// 2026-12-11: one profile's login had ended, and the other could not use an
+// account the first had never held).
+func TestHoldsAccountWhyASignedOutItemHoldsNothing(t *testing.T) {
+	v, ep := testVaultWith(t, map[string]*keychain.Blob{"x": vaulted("x-vaulted", "ux@org")},
+		nil, map[string]string{"x-vaulted": "ux@org"})
+	ended := &recordingItem{name: "b", blob: &keychain.Blob{ClaudeAIOAuth: &keychain.OAuth{
+		Scopes: []string{"user:inference"}}}}
+	holds, known, at := v.HoldsAccountWhy(context.Background(), ended, "x", "ux@org")
+	if holds || !known || !at.IsZero() {
+		t.Fatalf("(holds %v, known %v, retry %v) for a signed-out item, want known to hold nothing", holds, known, at)
+	}
+	if ep.profiles != 0 {
+		t.Errorf("%d identity lookups for an item with no token, want 0", ep.profiles)
+	}
+}

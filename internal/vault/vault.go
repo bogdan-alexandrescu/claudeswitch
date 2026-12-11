@@ -47,7 +47,37 @@ type Vault struct {
 	// orgs maps a live token's key (usage.CredKey) to the organization the
 	// daemon read behind it; see KnowOrg.
 	orgs map[string]string
+	// seats maps a live token's key to the seat an identity lookup proved
+	// for it, here or in an earlier process; see KnowSeat.
+	seats map[string]string
 }
+
+// KnowSeat records the seat an identity lookup proved for the live token
+// with this key (usage.CredKey). A token's seat never changes, so it settles
+// HoldsAccount for that token without a call, and after the token has expired,
+// when no call may be made with it (R2).
+func (v *Vault) KnowSeat(key, seat string) {
+	if key == "" || seat == "" {
+		return
+	}
+	v.probeMu.Lock()
+	defer v.probeMu.Unlock()
+	if v.seats == nil {
+		v.seats = map[string]string{}
+	}
+	v.seats[key] = seat
+}
+
+// ProvedSeat is the seat known for the token with this key, "" for none: told
+// by KnowSeat, or proved by a lookup this Vault made. Callers record it in
+// state so it outlives the process.
+func (v *Vault) ProvedSeat(key string) string {
+	v.probeMu.Lock()
+	defer v.probeMu.Unlock()
+	return v.seats[key]
+}
+
+func (v *Vault) knownSeat(token string) string { return v.ProvedSeat(usage.CredKey(token)) }
 
 // KnowOrg records the organization behind the live token with this key
 // (usage.CredKey), as the daemon read it. A token's organization never
@@ -189,7 +219,11 @@ func (v *Vault) identify(ctx context.Context, token string, p usage.Priority) (*
 	if ok, reason := v.budget.Allow(token, p); !ok {
 		return nil, fmt.Errorf("cannot identify this credential: %s", reason)
 	}
-	return v.client.FetchProfile(ctx, token)
+	pr, err := v.client.FetchProfile(ctx, token)
+	if err == nil && pr != nil {
+		v.KnowSeat(usage.CredKey(token), pr.Seat())
+	}
+	return pr, err
 }
 
 // OrgOf returns the organization a vault entry belongs to, from its annotation.
@@ -904,7 +938,8 @@ func (v *Vault) LiveHolds(item keychain.Live, accountID string) (holds, known bo
 //
 // known is false whenever the answer could not be settled — an unreadable
 // item, a failed identity lookup, no seat to compare against — and callers about
-// to write must treat that as "may hold it".
+// to write must treat that as "may hold it". A missing item, and one whose
+// login Claude Code ended (no tokens left in it), are known to hold nothing.
 func (v *Vault) HoldsAccount(ctx context.Context, item keychain.Live, accountID, wantSeat string) (holds, known bool) {
 	holds, known, _ = v.HoldsAccountWhy(ctx, item, accountID, wantSeat)
 	return holds, known
@@ -921,6 +956,13 @@ func (v *Vault) HoldsAccountWhy(ctx context.Context, item keychain.Live, account
 	}
 	if err != nil || live.ClaudeAIOAuth == nil {
 		return false, false, time.Time{}
+	}
+	// A login Claude Code ended leaves the item in place with no tokens: it
+	// holds no account, as a missing item holds none. Asked about, it was an
+	// identity lookup with an empty token, a 401, and so an unknown that
+	// refused every account of the organization in every other profile.
+	if live.ClaudeAIOAuth.SignedOut() {
+		return false, true, time.Time{}
 	}
 	entry, eerr := readEntry(accountID)
 	if eerr == nil && entry.ClaudeAIOAuth != nil &&
@@ -942,9 +984,15 @@ func (v *Vault) HoldsAccountWhy(ctx context.Context, item keychain.Live, account
 			return false, true, time.Time{}
 		}
 	}
-	// Never asked with an expired token (R2): unknown, with no call, until
-	// the session or the daemon renews it.
+	// Never asked with an expired token (R2). The seat an identity lookup
+	// proved for this very token while it still answered settles it: a
+	// token's seat never changes. With none on record it is unknown, with no
+	// call, until the session or the daemon renews it. A token that can
+	// still be asked with is asked, as before.
 	if usage.Expired(live.ClaudeAIOAuth.Expiry(), time.Now()) {
+		if seat := v.knownSeat(live.ClaudeAIOAuth.AccessToken); seat != "" {
+			return seat == wantSeat, true, time.Time{}
+		}
 		return false, false, time.Time{}
 	}
 	p := v.probeSeat(ctx, live.ClaudeAIOAuth.AccessToken)
@@ -1020,6 +1068,7 @@ func (v *Vault) probeSeat(ctx context.Context, token string) seatProbe {
 	if ok, reason := v.budget.Allow(token, usage.Hot); ok {
 		if pr, err := v.client.FetchProfile(ctx, token); err == nil {
 			p.seat = pr.Seat()
+			v.KnowSeat(usage.CredKey(token), p.seat)
 			v.budget.Succeeded(token)
 		} else if rl, isRL := usage.IsRateLimited(err); isRL {
 			// Only ever asked about live tokens: the live cap applies.
