@@ -182,6 +182,12 @@ type seatKnower interface {
 	ProvedSeat(key string) string
 }
 
+// holderKnower is a holdsChecker that can be told which account a live token
+// is attributed to (vault.Vault.KnowHolder).
+type holderKnower interface {
+	KnowHolder(key, accountID string)
+}
+
 // recordProvedSeats writes into state the seat the checker knows for each
 // profile's live token.
 func recordProvedSeats(v any, st *state.State) {
@@ -250,6 +256,15 @@ func liveElsewhereOf(ctx context.Context, v holdsChecker, cfg *config.Config, st
 			}
 		}
 		defer recordProvedSeats(v, st)
+	}
+	// And which account each live token is attributed to, so a token that is
+	// that account's vaulted one is settled by the entry's seat.
+	if k, ok := v.(holderKnower); ok {
+		for _, ps := range st.Profiles {
+			if ps != nil && ps.Active != "" && ps.Active != state.Unattributed {
+				k.KnowHolder(ps.LiveKey, ps.Active)
+			}
+		}
 	}
 	seat := cfg.SeatOf(accountID)
 	for _, o := range targets {

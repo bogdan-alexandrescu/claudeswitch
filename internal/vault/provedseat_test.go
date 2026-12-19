@@ -60,3 +60,33 @@ func TestASuccessfulLookupProvesTheTokensSeat(t *testing.T) {
 		t.Errorf("proved seat after the lookup = %q, want uw@org", got)
 	}
 }
+
+// While a profile's live token is the very token of its account's vault entry,
+// no identity lookup runs (the sync has nothing to re-capture), so no seat is
+// proved for it. The entry's own seat was verified by a lookup when it was
+// vaulted, and the token is the same one: that seat settles an expired token
+// too. Only for the account state attributes the token to, and only while the
+// tokens are equal.
+func TestHoldsAccountWhySettlesAnExpiredTokenByItsVaultEntry(t *testing.T) {
+	v, ep := testVaultWith(t, map[string]*keychain.Blob{
+		"x": vaulted("x-vaulted", "ux@org"),
+		"w": vaulted("w-live", "uw@org"),    // work's entry holds the live token
+		"z": vaulted("z-vaulted", "uz@org"), // refreshed since: not the live token
+	}, nil, nil)
+	if _, known, _ := v.HoldsAccountWhy(context.Background(), expiredItem("b", "w-live"), "x", "ux@org"); known {
+		t.Fatal("setup: unknown until the vault is told which account the token was attributed to")
+	}
+	v.KnowHolder(usage.CredKey("w-live"), "w")
+	holds, known, _ := v.HoldsAccountWhy(context.Background(), expiredItem("b", "w-live"), "x", "ux@org")
+	if holds || !known {
+		t.Fatalf("(holds %v, known %v); the live token is w's vaulted one, so it cannot hold x", holds, known)
+	}
+	// An entry that no longer holds the live token proves nothing about it.
+	v.KnowHolder(usage.CredKey("z-live"), "z")
+	if _, known, _ := v.HoldsAccountWhy(context.Background(), expiredItem("b", "z-live"), "x", "ux@org"); known {
+		t.Error("a vault entry with another token must not settle the live one")
+	}
+	if ep.profiles != 0 {
+		t.Errorf("%d identity lookups, want 0", ep.profiles)
+	}
+}

@@ -50,6 +50,42 @@ type Vault struct {
 	// seats maps a live token's key to the seat an identity lookup proved
 	// for it, here or in an earlier process; see KnowSeat.
 	seats map[string]string
+	// holders maps a live token's key to the account state attributes it
+	// to; see KnowHolder.
+	holders map[string]string
+}
+
+// KnowHolder records which account state attributes the live token with this
+// key to. It proves nothing by itself: attribution goes by organization. But
+// if that account's vault entry holds this very token, the entry's seat,
+// verified by a lookup when it was vaulted, is the token's seat (seatFromVault).
+func (v *Vault) KnowHolder(key, accountID string) {
+	if key == "" || accountID == "" {
+		return
+	}
+	v.probeMu.Lock()
+	defer v.probeMu.Unlock()
+	if v.holders == nil {
+		v.holders = map[string]string{}
+	}
+	v.holders[key] = accountID
+}
+
+// seatFromVault is the seat of the vault entry that holds this very token,
+// "" when the account the token is attributed to is unknown, its entry holds
+// another token, or the entry records no seat. Local: one vault read.
+func (v *Vault) seatFromVault(token string) string {
+	v.probeMu.Lock()
+	id := v.holders[usage.CredKey(token)]
+	v.probeMu.Unlock()
+	if id == "" {
+		return ""
+	}
+	entry, err := readEntry(id)
+	if err != nil || entry.ClaudeAIOAuth == nil || entry.ClaudeAIOAuth.AccessToken != token {
+		return ""
+	}
+	return entry.Meta.Seat()
 }
 
 // KnowSeat records the seat an identity lookup proved for the live token
@@ -991,6 +1027,11 @@ func (v *Vault) HoldsAccountWhy(ctx context.Context, item keychain.Live, account
 	// still be asked with is asked, as before.
 	if usage.Expired(live.ClaudeAIOAuth.Expiry(), time.Now()) {
 		if seat := v.knownSeat(live.ClaudeAIOAuth.AccessToken); seat != "" {
+			return seat == wantSeat, true, time.Time{}
+		}
+		// Or the seat of the vault entry that holds this very token: no
+		// lookup ever runs while the live token is the vaulted one.
+		if seat := v.seatFromVault(live.ClaudeAIOAuth.AccessToken); seat != "" {
 			return seat == wantSeat, true, time.Time{}
 		}
 		return false, false, time.Time{}

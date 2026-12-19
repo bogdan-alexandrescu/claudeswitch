@@ -1774,4 +1774,6 @@ signed out, and it is watched, never rotated, until someone signs in there.
 Before the item is emptied, the expired token can still be attributed: a
 token's seat never changes, so the seat an identity lookup proved for it while
 it answered is kept in state (`seat_key`, `seat`) and settles the check before
-a switch with no call.
+a switch with no call. While the live token is the very token of its account's
+vault entry no lookup runs at all, so there the entry's own seat, verified when
+it was vaulted, settles it.

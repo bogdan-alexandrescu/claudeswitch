@@ -11,8 +11,9 @@ import (
 )
 
 type seatRecorder struct {
-	known  map[string]string // what the check was told
-	proved map[string]string // what its lookups proved
+	known   map[string]string // what the check was told
+	proved  map[string]string // what its lookups proved
+	holders map[string]string // which account each live token is attributed to
 }
 
 func (r *seatRecorder) HoldsAccountWhy(context.Context, keychain.Live, string, string) (bool, bool, time.Time) {
@@ -24,6 +25,12 @@ func (r *seatRecorder) KnowSeat(key, seat string) {
 	}
 }
 func (r *seatRecorder) ProvedSeat(key string) string { return r.proved[key] }
+func (r *seatRecorder) KnowHolder(key, id string) {
+	if r.holders == nil {
+		r.holders = map[string]string{}
+	}
+	r.holders[key] = id
+}
 
 // The §3 check hands the checker the seat proved behind each profile's live
 // token, and records what its own lookups prove, so the answer outlives the
@@ -38,6 +45,9 @@ func TestLiveElsewhereCarriesProvedSeats(t *testing.T) {
 	liveElsewhereOf(context.Background(), r, &config.Config{}, st, "default", nil, "research")
 	if r.known["k-work"] != "uw@org" || len(r.known) != 1 {
 		t.Fatalf("known seats = %v, want only work's", r.known)
+	}
+	if r.holders["k-work"] != "work-team" || r.holders["k-other"] != "lab" {
+		t.Errorf("holders = %v, want each profile's live token with its account", r.holders)
 	}
 	if o := st.Profiles["other"]; o.SeatKey != "k-other" || o.Seat != "uo@org" {
 		t.Errorf("other's proved seat = (%q, %q), want what the lookup proved", o.SeatKey, o.Seat)
