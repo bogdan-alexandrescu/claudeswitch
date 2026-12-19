@@ -11,16 +11,23 @@ set -uo pipefail
 
 leaks=0
 if [ -n "${LEAK_WORDS:-}" ]; then
+  set -f # the words are split on spaces, never expanded as file patterns
   for bad in $LEAK_WORDS; do
     # Two deliberate exceptions: the repository's own address, and the LICENSE,
     # which names its copyright holder on purpose. Only where, never what: the
-    # log is public.
-    hits=$(grep -rIn --exclude-dir=.git --exclude=LICENSE -i -- "$bad" . \
+    # log is public. Each word is a literal string, not a pattern.
+    hits=$(grep -rIn --exclude-dir=.git --exclude=LICENSE -i -F -- "$bad" . \
       | grep -v 'github.com/bogdan-alexandrescu/claudeswitch' | cut -d: -f1,2 || true)
     if [ -n "$hits" ]; then
       echo "::error::a private name appears at:"; echo "$hits"; leaks=1
     fi
+    # And in a file's own path, which the search above does not read.
+    paths=$(git ls-files | grep -i -F -n -- "$bad" | cut -d: -f1 || true)
+    if [ -n "$paths" ]; then
+      echo "::error::a private name appears in the path of tracked file number(s): $(echo $paths)"; leaks=1
+    fi
   done
+  set +f
 else
   echo "::notice::LEAK_WORDS is not available here (a fork's pull request); checking shapes only"
 fi
