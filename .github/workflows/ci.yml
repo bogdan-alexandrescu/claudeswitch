@@ -6,6 +6,17 @@ on:
   pull_request:
 
 jobs:
+  leaks:
+    # No real name, uuid or credential enters the tree: what the release sync
+    # checks on its own output, checked on every pull request too.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: leak check
+        env:
+          LEAK_WORDS: ${{ secrets.LEAK_WORDS }}
+        run: bash .github/scripts/leak-check.sh
+
   test:
     # Both platforms, every time. The credential store, the service install and
     # the notifier all differ between them, and a cross-compile does not catch
